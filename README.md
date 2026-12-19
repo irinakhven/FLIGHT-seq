@@ -1,5 +1,7 @@
 # FLIGHT-seq
 
+**[Version 1.0.0](https://github.com/irinakhven/FLIGHT-seq/releases/tag/v1.0.0)** · [DOI 10.5281/zenodo.25418189](https://doi.org/10.5281/zenodo.25418189)
+
 Analysis code for the six main figures and ten Extended Data figures of the FLIGHT-seq study. The workflows cover short- and long-read processing, isoform discovery, retinal organoid development, comparisons with human retina and spatial analysis in mouse brain.
 
 [Panel map](PANEL_COVERAGE.tsv) · [Data sources](DATA_SOURCES.md) · [Reproduction guide](REPRODUCIBILITY.md) · [SIRV benchmarks](fig2/sirv_benchmark/sirv-collapse-benchmark/README.md)
@@ -37,4 +39,6 @@ For upstream processing, start with the [preprocessing guide](00_preprocessing/R
 
 The repository includes analysis scripts, notebooks and selected plotting tables. Raw reads, individual read-browser records, sample sheets and licensed reference files are separate. [Data sources](DATA_SOURCES.md) lists downloads and pending study accessions. For workflows that need external data, set `FLIGHTSEQ_DATA` to the data directory before sourcing `setup.sh`. The default is `data/` in this checkout. See the [reviewer guide](reviewer/README.md) for commands that require the separate reviewer package.
 
-Cite [FLIGHT-seq v1.0.0](CITATION.cff) for these analyses. The isoform caller has its own release, [FlightCollapse v0.6.3](https://doi.org/10.5281/zenodo.25417801). The original analysis code is available under the [MIT licence](LICENSE).
+For the analysis code, cite FLIGHT-seq authors (2026). *FLIGHT-seq paper analysis code* (v1.0.0). Zenodo. [10.5281/zenodo.25418189](https://doi.org/10.5281/zenodo.25418189). [Citation metadata](CITATION.cff) is available for reference managers.
+
+The isoform caller has its own release, [FlightCollapse v0.6.3](https://doi.org/10.5281/zenodo.25417801). The original analysis code is available under the [MIT licence](LICENSE).
