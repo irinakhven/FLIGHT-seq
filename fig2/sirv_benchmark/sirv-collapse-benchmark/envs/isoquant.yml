@@ -1,0 +1,4 @@
+name: bench-isoquant
+channels: [conda-forge, bioconda]
+dependencies:
+  - isoquant

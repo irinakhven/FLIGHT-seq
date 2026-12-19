@@ -1,0 +1,24 @@
+# Extended Data Fig. 3 · SIRV reads and models
+
+From the reviewer package root, run `python run.py ed3 --out ../results/ed3`. The [drawing and analysis script](ed3_panels_b_d.py) exports cropped PDFs, PNGs, read tables, deletion counts and a JSON summary. The launcher checks the summary against the archived run.
+
+The final 180-mm plate calls the deletion panel **b** and the 3′-end plots **d**. These were c and b respectively in the original v13 rendering. The histogram and violin are generated side by side. The print version stacks them in Illustrator.
+
+## Inputs
+
+The three `figure2/ED3/BD144_*.json.gz` files reproduce the decoded read-browser blocks for Kinnex, home-made and no TSO–TSO removal. They retain up to 500 displayed reads per contig per library, transcript assignments, aligned blocks, strands, truth models and full category totals. The uncompressed JSONs and original browser HTML are alternatives. The read files belong to the separate study archive. Obtain `SIRV_ERCC_longSIRV_multi-fasta_20250402.fasta` directly from [Lexogen](https://www.lexogen.com/sirvs/download/). Neither the FASTA nor the read files are distributed here. See [Data sources](../../DATA_SOURCES.md) and the [BD144 benchmark](../sirv_benchmark/sirv-collapse-benchmark/README.md).
+
+## Checks
+
+- **b** The gap from 776 to 11,555 on SIRV12002 occurs in 88/164, 94/173 and 76/159 displayed structural reads. The flanks share `TAGCAAGAGCCG`, three bases to the left and nine to the right. The track selection uses five deletion and three truncated reads per library, with seed 3 reset for each.
+- **d** The strand-aware offset uses a ±50-nt annotated window. A displayed read carries its full category count divided by the displayed count for its library and contig. SIRV7 has a weighted internal share of 40.46% and a peak at −1,064 nt. Internal offsets greater than −1,800 nt are eligible. The actual 20-nt histogram edges run from −1,700 to 0, with no eligible reads lost in the intervening 100 nt.
+- The violin uses unweighted displayed reads. The maximum A fraction in 10-nt windows between −5 and +25 nt has medians 0.4 for annotated ends, 0.7 for internal ends and 0.5 for random exonic positions. Controls use BD144_kin truth exons at least 40 nt long and 60 draws per transcript with seed 1.
+
+## Reconstructed panels a, c, e and f
+
+The same command runs [the additional panel script](ed3_remaining.py). These are analytical reconstructions from the original records. Each panel has its own PDF and numerical export.
+
+- **a** The three browser samples are weighted within each library, contig and original read category by the full count divided by the displayed count. After exact and structural reads are identified, the remaining assigned reads separate at ±50 nt from the annotated 3′ end. Transcript length comes from the assigned truth exons. Structural reads on single-transcript long contigs inherit that length. Unassigned structural reads on multi-transcript spliced contigs have no length and are omitted. Calculate percentages within each library and bin, then take the unweighted mean of the three library percentages. All bar segments agree with the 180-mm figure to within 0.01 percentage point.
+- **c** `SIRV5_track_order.json` indexes the BD144_kin browser arrays. Alignment block coordinates and colour classes match the 76 displayed tracks, including 18 reads out of 15,214 and all 12 truth isoforms. Equivalent alignments can have multiple read IDs. The recorded IDs identify representatives. The annotation-free totals and exact counts are 11/9 for FlightCollapse N = 500, 2/2 for Bambu, 9/8 for IsoQuant, 39/16 for FLAIR and 402/7 for Iso-Seq collapse. Only the 12 highest-support models are drawn for each of the last two callers.
+- **e** Count class 0 and class 1 models across spliced SIRV1–7 in the annotation-free `FC060_N*` series. Plot individual libraries and their means. All 27 sets of exon coordinates matched FlightCollapse 0.6.0 consolidation of native 0.5.1 models at nine tolerances. The input to consolidation is the 30-bp run. See [the consolidation function](../sirv_benchmark/sirv-collapse-benchmark/pages/build_bench_data.py).
+- **f** The two matched cell pairs are BD206a/Lib1471 at week 28 and BD209c/Lib1472 at week 38. The source is `sirv_read_browser_work/<sample>/read_fidelity/<sample>.trim3p.read_detail.tsv`. Tally reads on SIRV1–7 by contig, original category and proximity of the 3′ end to the assigned target. `organoid_read_counts.csv` retains these counts. The four exact percentages are 81.09, 55.19, 83.04 and 57.91. Both ages contribute seven gene-level pairs. Use `--read-root` with the parent of the four sample directories to rebuild the tally from the full TSVs. The separate Fig. 2g caller comparison uses its own selected libraries and depth controls.

@@ -1,0 +1,64 @@
+# Sheet-2 sample list: the standard-condition subset of the explorer.
+#
+# '#' starts a comment. The chemistry columns that define "standard" are
+# Maxima H- / 10 U per ul / 50 C / 60 min / SEQURNA 1 U per ul / TSO std.
+#
+# Nov 2026: six of the twenty new samples are plain STD on every column and on
+# the condition note, and are added. Eight more match on every structured
+# column and differ only in the note; they are listed below, switched off, so
+# the choice is visible rather than silent. Uncomment any you want in, and
+# rerun with STAGES="std verify artifact" - the all-sample run does not change.
+
+BD_46
+BD_59
+BD_69
+BD_90
+BD_92
+BD_105
+BD_117a
+BD_117b
+BD_117c
+BD_132
+BD_136
+BD_150
+BD_152
+BD_154
+BD_166a
+BD_166b
+BD_166c
+BD_173
+BD_174a
+BD_174b
+BD_174c
+BD_175
+BD_176a
+BD_176b
+BD_176c
+BD_180a
+BD_180b
+BD_180c
+BD_182a
+BD_182b
+BD_182c
+
+# --- added Nov 2026: condition note is exactly "STD" ---
+BD_206a
+BD_206b
+BD_206c
+BD_209a
+BD_209b
+BD_209c
+
+# --- standard chemistry, non-standard note: your call ---
+# BD_201a    STD (87_FS-TSO - IDT)      same TSO oligo, different vendor
+# BD_201b    STD (87_FS-TSO - IDT)
+# BD_201c    STD (87_FS-TSO - IDT)
+# BD_203a    STD (178_FS-TSO_biotin)    different TSO oligo
+# BD_205a    STD (178_FS-TSO_biotin)
+# BD_205b    STD (178_FS-TSO_biotin)
+# BD_205c    STD (178_FS-TSO_biotin)
+# BD_112     STD (rxn volume 1 ml)      scaled-up reaction
+
+# --- not standard, deliberately out ---
+# BD_207a/b/c   Superscript V instead of Maxima H-
+# BD_208a/b/c   Superscript V + 2.5% PEG

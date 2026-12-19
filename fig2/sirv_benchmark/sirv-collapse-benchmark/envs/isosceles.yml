@@ -1,0 +1,29 @@
+# Dependencies only. Isosceles itself is installed from a patched source tree by
+# envs/install_isosceles.sh (C++ standard + txdbmaker fixes; see that script).
+name: bench-isosceles
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base
+  - r-devtools
+  - r-biocmanager
+  - r-remotes
+  - r-matrix
+  - r-dplyr
+  - r-igraph
+  - git
+  - bioconductor-genomicranges
+  - bioconductor-genomicalignments
+  - bioconductor-rsamtools
+  - bioconductor-rtracklayer
+  - bioconductor-summarizedexperiment
+  - bioconductor-bsgenome
+  - bioconductor-singlecellexperiment
+  - bioconductor-biocneighbors
+  - bioconductor-genomeinfodb
+  - bioconductor-genomicfeatures
+  - bioconductor-txdbmaker
+  - bioconductor-dexseq
+  - bioconductor-scuttle
+  - bioconductor-scran
+  - bioconductor-ggbio
+  - bioconductor-biovizbase

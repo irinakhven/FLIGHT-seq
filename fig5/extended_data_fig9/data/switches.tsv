@@ -1,0 +1,6 @@
+category	confirmed	not_confirmed	untestable	no_longread_coverage	supports_organoid_top	supports_retina_top	tie	fetal_adult_like	fetal_no_fetal_coverage	fetal_organoid_like	switches
+internal_switch	72	102	1	31	22	17	2	36	14	22	175
+internal_unresolved	5	18	48	0	1	4	0	1	0	4	71
+alt_first_exon	91	48	28	42	25	23	1	41	22	28	167
+alt_last_exon	25	59	91	6	7	11	1	13	3	9	175
+3prime_bias_risk	0	0	182	0	0	0	0	0	0	0	182

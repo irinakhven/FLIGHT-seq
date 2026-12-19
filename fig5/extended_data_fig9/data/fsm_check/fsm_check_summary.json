@@ -1,0 +1,79 @@
+{
+ "psi_spearman_FSM_vs_ALL": 0.9346152178355662,
+ "psi_median_abs_diff_FSM_vs_ALL": 0.004281991703649866,
+ "psi_spearman_ALL_vs_nova04_w38": 0.9970685655453473,
+ "nonfsm_frac_median_by_type": {
+  "alt_3ss": 0.073,
+  "alt_5ss": 0.07,
+  "exon_skipping": 0.066,
+  "novel_exon_junction": 0.111,
+  "novel_site_pairing": 0.08
+ },
+ "key_junctions_nova04_testable": 4338,
+ "key_ALL": {
+  "testable": 4208,
+  "used": 0.536,
+  "biased": 0.203
+ },
+ "key_FSM": {
+  "testable": 3775,
+  "used": 0.564,
+  "biased": 0.196
+ },
+ "key_class_agreement": 0.921,
+ "key_biased_ALL_n": 856,
+ "key_biased_ALL_still_biased_FSM": 627,
+ "key_biased_ALL_untestable_FSM": 191,
+ "key_biased_ALL_FSM_by_event": {
+  "alt_3ss": {
+   "organoid_biased": 25,
+   "reduced": 1,
+   "retina_supported": 0,
+   "untestable": 8
+  },
+  "alt_5ss": {
+   "organoid_biased": 38,
+   "reduced": 4,
+   "retina_supported": 0,
+   "untestable": 1
+  },
+  "alt_first_exon": {
+   "organoid_biased": 395,
+   "reduced": 10,
+   "retina_supported": 1,
+   "untestable": 114
+  },
+  "alt_last_exon": {
+   "organoid_biased": 116,
+   "reduced": 15,
+   "retina_supported": 2,
+   "untestable": 45
+  },
+  "complex": {
+   "organoid_biased": 4,
+   "reduced": 0,
+   "retina_supported": 0,
+   "untestable": 1
+  },
+  "exon_inclusion": {
+   "organoid_biased": 27,
+   "reduced": 1,
+   "retina_supported": 1,
+   "untestable": 11
+  },
+  "exon_skipping": {
+   "organoid_biased": 22,
+   "reduced": 3,
+   "retina_supported": 0,
+   "untestable": 11
+  }
+ },
+ "genes_ALL": {
+  "universe": 3246,
+  "flagged": 747
+ },
+ "genes_FSM": {
+  "universe": 2996,
+  "flagged": 665
+ }
+}

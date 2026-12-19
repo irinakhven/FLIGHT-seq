@@ -1,0 +1,50 @@
+{
+ "novel_psi_spearman_span_vs_mat": 0.921,
+ "novel_psi_median_abs_diff": 0.013,
+ "key_mat": {
+  "testable": 4152,
+  "used": 0.55,
+  "biased": 0.191
+ },
+ "key_span": {
+  "testable": 3955,
+  "used": 0.572,
+  "biased": 0.169
+ },
+ "key_class_agreement_span_vs_mat": 0.901,
+ "nova04_biased_733_under_span": {
+  "organoid_biased": 535,
+  "untestable": 118,
+  "reduced": 76,
+  "retina_supported": 4
+ },
+ "nova04_biased_span_psi_lt_0.05": 114,
+ "switches": {
+  "total": 588,
+  "with_pair": 430,
+  "span_covered": 420,
+  "holds": 193,
+  "holds_frac": 0.46,
+  "spearman_span_vs_mat": 0.524,
+  "nova05_pair_psi_vs_mat_spearman": 0.456,
+  "by_category": {
+   "alt_first_exon": 0.655,
+   "alt_last_exon": 0.298,
+   "internal_switch": 0.414,
+   "internal_unresolved": 0.217
+  }
+ },
+ "pca": {
+  "features": 1015,
+  "pc1_var": 0.352,
+  "psi_spearman_span_vs_mat": 0.958,
+  "median_abs_diff": 0.0104,
+  "frac_diff_gt_0_2": 0.0089
+ },
+ "pca_pc1": {
+  "retina_median": 1.16,
+  "organoid_median": -2.41,
+  "pooled_chain": -2.43,
+  "pooled_span": -1.97
+ }
+}

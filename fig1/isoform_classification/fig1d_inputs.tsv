@@ -1,0 +1,3 @@
+analysis	annotation	pigeon	sample	label	protocol	week	classification	groups
+archived_v44	v44	1.4.0	10x_FL	10x_8x	10x + PacBio	28	${FLIGHTSEQ_DATA}/10x_FL_gtf/10x_FL_classification.filtered_lite_classification.txt	${FLIGHTSEQ_DATA}/10x_FL_gtf/10x_FL.donotcollapse.group.txt
+archived_v44	v44	1.4.0	BD176c	BD176c	FLIGHT-seq	38	${FLIGHTSEQ_DATA}/PB556_1_r0938/analysis/Read_Segmentation/PB556_read_segmentation_-_BD176c/BD176c.dedup.isoseq_collapse_classification.filtered_lite_classification.txt	${FLIGHTSEQ_DATA}/PB556_1_r0938/analysis/Read_Segmentation/PB556_read_segmentation_-_BD176c/BD176c.dedup.isoseq_collapse.group.txt

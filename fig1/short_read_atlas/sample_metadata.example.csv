@@ -1,0 +1,1 @@
+sample_id,sample_id_raw,seq_platform,age_week_nominal,age_week_true,organoid_batch,experiment_date,rt_enzyme,rt_enzyme_conc,rt_temp,rt_duration,rnase_inhibitor,tso_conc,betaine_M,trehalose_M,preampl_cycles,cells_loaded,elution_volume,cdna_conc,cdna_size_bp,condition_label,cell_type_sheet

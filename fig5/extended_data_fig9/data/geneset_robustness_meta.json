@@ -1,0 +1,32 @@
+{
+ "main": {
+  "universe": 3107,
+  "flagged": 606,
+  "removed": 0,
+  "terminal_junctions_dropped": 0
+ },
+ "fetal": {
+  "universe": 2959,
+  "flagged": 458,
+  "removed": 148,
+  "terminal_junctions_dropped": 0
+ },
+ "isoseq": {
+  "universe": 3049,
+  "flagged": 548,
+  "removed": 58,
+  "terminal_junctions_dropped": 0
+ },
+ "internal": {
+  "universe": 2194,
+  "flagged": 255,
+  "removed": 0,
+  "terminal_junctions_dropped": 6412
+ },
+ "allstudies": {
+  "universe": 3107,
+  "flagged": 514,
+  "removed": 0,
+  "terminal_junctions_dropped": 0
+ }
+}

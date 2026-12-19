@@ -1,0 +1,540 @@
+<title>SIRV Collapse Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+/* Layout: report-dashboard — sticky selector rail, the precision–recall plane as the lead figure, then the evidence for why each caller lands where it does. */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --surface-2:#eef1f3; --ink:#14191e; --ink-2:#47525c; --muted:#7c8791;
+  --grid:#e3e8ec; --axis:#c3cbd2; --line:#d3dae0; --accent:#0e6e78; --accent-ink:#ffffff; --accent-wash:rgba(14,110,120,.10); --band:rgba(237,161,0,.10);
+  --c-fc:#2a78d6; --c-bambu:#eb6834; --c-iq:#1baf7a; --c-flair:#eda100; --c-flames:#e87ba4; --c-isosc:#008300; --c-isoseq:#4a3aa7; --c-null:#52514e;
+  --k0:#18865b; --k1:#d08414; --k2:#7564b0; --k3:#c43c4b; --k4:#6b7a8a;
+  --s0:#104281; --s1:#3987e5; --s2:#86b6ef;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1316; --surface:#161b1f; --surface-2:#1d2328; --ink:#e9eef2; --ink-2:#b2bcc5; --muted:#808b95;
+  --grid:#242b31; --axis:#3a444c; --line:#2e373f; --accent:#3fb3bd; --accent-ink:#071114; --accent-wash:rgba(63,179,189,.14); --band:rgba(201,133,0,.13);
+  --c-fc:#3987e5; --c-bambu:#d95926; --c-iq:#199e70; --c-flair:#c98500; --c-flames:#d55181; --c-isosc:#008300; --c-isoseq:#9085e9; --c-null:#c3c2b7;
+  --k0:#3db27e; --k1:#e8a23e; --k2:#9d8fe3; --k3:#e5636f; --k4:#8e9cab;
+  --s0:#cde2fb; --s1:#5598e7; --s2:#1c5cab; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1316; --surface:#161b1f; --surface-2:#1d2328; --ink:#e9eef2; --ink-2:#b2bcc5; --muted:#808b95;
+  --grid:#242b31; --axis:#3a444c; --line:#2e373f; --accent:#3fb3bd; --accent-ink:#071114; --accent-wash:rgba(63,179,189,.14); --band:rgba(201,133,0,.13);
+  --c-fc:#3987e5; --c-bambu:#d95926; --c-iq:#199e70; --c-flair:#c98500; --c-flames:#d55181; --c-isosc:#008300; --c-isoseq:#9085e9; --c-null:#c3c2b7;
+  --k0:#3db27e; --k1:#e8a23e; --k2:#9d8fe3; --k3:#e5636f; --k4:#8e9cab;
+  --s0:#cde2fb; --s1:#5598e7; --s2:#1c5cab; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);margin:0}
+.wrap{padding-inline:16px;padding-block:18px 48px;max-width:1320px;margin:0 auto}
+.lede{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 36px;align-items:end;padding-bottom:16px}
+@media (max-width:900px){.lede{grid-template-columns:minmax(0,1fr)}}
+.lede h1{font-size:26px;line-height:1.15;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.lede p{margin:0;color:var(--ink-2);max-width:66ch}
+.lede .eyebrow{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2)}
+.verdict b{color:var(--ink)}
+.verdict .num{font:600 13px var(--mono);color:var(--ink)}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line);padding-block:10px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl>span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 12.5px var(--sans);border:0;background:transparent;color:var(--ink-2);padding:6px 10px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+select{font:500 12.5px var(--sans);border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);padding:6px 8px}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.tg{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--sans);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:4px 10px;cursor:pointer}
+.tg[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:var(--accent-wash)}
+.tg i{width:14px;height:0;border-top:2px solid var(--c-fc);display:inline-block}
+.tg i.dash{border-top-style:dashed}
+.tg i.dot{border-top-style:dotted;border-top-width:3px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0;display:flex;flex-direction:column}
+.card header{padding:12px 14px 4px}
+.card h2{font-size:15px;margin:0;letter-spacing:-.005em;text-wrap:balance}
+.card .sub{font-size:12.5px;color:var(--ink-2);margin:3px 0 0;max-width:80ch}
+.card .body{padding:6px 10px 12px;min-width:0}
+.span-12{grid-column:span 12}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-6{grid-column:span 6}
+@media (max-width:980px){.span-7,.span-5,.span-6{grid-column:span 12}}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--ink-2)}
+.ax text{font:10.5px var(--mono);fill:var(--muted)}
+.ax path,.ax line{stroke:var(--axis)}
+.gridl line{stroke:var(--grid)}
+.gridl path{display:none}
+.axlabel{font:600 11px var(--sans);fill:var(--muted);letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 14px 2px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend .sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend .sq{width:12px;height:9px;border-radius:2px;display:inline-block}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:8px 10px;font:12px/1.45 var(--sans);max-width:300px}
+.tip .t{font-weight:600;margin-bottom:3px}
+.tip .kv{display:grid;grid-template-columns:auto auto;gap:1px 12px;font-variant-numeric:tabular-nums}
+.tip .kv span:nth-child(odd){color:var(--muted)}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+th[aria-sort]::after{content:" ▾";color:var(--accent)}
+th[aria-sort="ascending"]::after{content:" ▴"}
+td{border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+td .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+tr.fc td:first-child{font-weight:600}
+tr.null td{color:var(--muted)}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--c-fc);vertical-align:middle;margin-left:6px;opacity:.75}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 26px;padding:12px 14px 16px;font-size:13px;color:var(--ink-2)}
+.notes h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.notes p{margin:0}
+.pending{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.mini-note{font-size:12px;color:var(--muted);padding:0 14px 10px}
+code{font:12px var(--mono);background:var(--surface-2);padding:1px 4px;border-radius:4px}
+</style>
+
+<div class="wrap">
+  <section class="lede">
+    <div>
+      <div class="eyebrow">FlightCollapse 0.5.1 → 0.6.0 · SIRV Set 4 · BD144 HEK</div>
+      <h1>SIRV Collapse Benchmark</h1>
+      <p>How well each transcript caller reconstructs the 84 known SIRV Set 4 models, with and without the SIRV annotation. FlightCollapse is shown across a 3′ end tolerance N, which only merges models that share an identical intron chain, with 5′ ends within 100 bp. The dotted line is the 0.6.0 release, which adds a reference-free filter for truncated fragments. Exact match means every junction within ±5 bp and both ends within ±50 bp.</p>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <nav class="rail" aria-label="Benchmark selection">
+    <div class="ctl"><span>Sample</span><div class="seg" id="segSample"></div></div>
+    <div class="ctl"><span>Annotation</span><div class="seg" id="segArm">
+      <button type="button" data-v="reference_supplied">SIRV GTF supplied</button><button type="button" data-v="annotation_free">No annotation</button></div></div>
+    <div class="ctl"><span>Truth set</span><div class="seg" id="segStratum">
+      <button type="button" data-v="conv">Conventional · 69</button><button type="button" data-v="all">All · 84</button><button type="button" data-v="long">Long · 15</button></div></div>
+    <div class="ctl"><span>Match</span><div class="seg" id="segCrit">
+      <button type="button" data-v="exact">Exact model</button><button type="button" data-v="chain">Splice chain only</button></div></div>
+    <div class="ctl"><span>Model support</span><select id="selSupport" aria-label="Minimum reads per model">
+      <option value="native">Native output</option><option value="ge1">≥ 1 read</option><option value="ge2">≥ 2 reads</option><option value="ge5">≥ 5 reads</option><option value="ge10">≥ 10 reads</option><option value="ge20">≥ 20 reads</option><option value="ge50">≥ 50 reads</option></select></div>
+    <div class="ctl"><span>FlightCollapse lines</span><div class="toggles" id="fcToggles">
+      <button type="button" class="tg" data-v="post"><i></i>Post-hoc 3′ N</button>
+      <button type="button" class="tg" data-v="live"><i class="dash"></i>Live end3 setting</button>
+      <button type="button" class="tg" data-v="sub"><i class="dot"></i>FlightCollapse 0.6.0 (3′ N + fragment filter)</button></div></div>
+  </nav>
+
+  <div class="grid">
+    <article class="card span-12">
+      <header><h2 id="prTitle">Precision and recall</h2><p class="sub">Each dot is one caller. The FlightCollapse line runs through post-hoc N = 0 → 2,000 bp, with the conservative 200–500 bp window marked. Faint curves are iso-F1. Callers that cannot run without an annotation sit at the origin. Hover any mark for counts.</p></header>
+      <div class="legend" id="prLegend"></div>
+      <div class="body" id="prChart"></div>
+    </article>
+
+    <article class="card span-7">
+      <header><h2>What the extra models are</h2><p class="sub">Every reported model is classified against truth. Exact and "right chain, ends off" are structurally correct. Fragments are contiguous sub-chains of a truth model, typically 5′-truncated molecules. Novel-junction models carry a junction absent from Set 4. Native output, current truth set.</p></header>
+      <div class="legend" id="compLegend"></div>
+      <div class="body" id="compChart"></div>
+    </article>
+
+    <article class="card span-5">
+      <header><h2>How much each caller leans on the annotation</h2><p class="sub">The same caller with the SIRV GTF (filled) and without it (open). Long bars mean the result comes from the annotation, not the reads.</p></header>
+      <div class="legend"><div class="seg" id="segDumb"><button type="button" data-v="6">F1</button><button type="button" data-v="5">Recall</button><button type="button" data-v="4">Precision</button></div></div>
+      <div class="body" id="dumbChart"></div>
+    </article>
+
+    <article class="card span-12">
+      <header><h2>The post-hoc 3′ tolerance sweep</h2><p class="sub">FlightCollapse precision, recall and model count as N grows. Merging is restricted to identical splice chains, so chain-level recall cannot change. Exact-model recall drops only when two true models share a chain and differ only at the 3′ end.</p></header>
+      <div class="legend" id="sweepLegend"></div>
+      <div class="body" id="sweepChart"></div>
+    </article>
+
+    <article class="card span-12">
+      <header><h2>Every caller in the current selection</h2><p class="sub">Click a column header to sort. Matched = reported models that hit a truth model; recovered = distinct truth models hit (one-to-one).</p></header>
+      <div class="tblw"><table id="tbl"></table></div>
+    </article>
+
+    <article class="card span-6">
+      <header><h2>Read fidelity falls with molecule length</h2><p class="sub">Share of minimap2 reads (3′ clip trimmed) whose structure matches their SIRV exactly (±50 bp ends). Long constructs are almost never read end to end, so the main comparison uses the 69 conventional models.</p></header>
+      <div class="legend" id="fidLegend"></div>
+      <div class="body" id="fidChart"></div>
+    </article>
+
+    <article class="card span-6">
+      <header><h2>Reading the benchmark</h2></header>
+      <div class="notes" id="notes">
+        <div><h3>Read sets</h3><p>BD144_kin uses the fixed 108,776-molecule SIRV set. BD144_HM and BD144_ND are extracted from the whole-library fltnc with the same transcript-level rule (aligned ≥ min(300 bp, 80% of target), identity ≥ 0.95), after a GRCh38+SIRV check that drops human-primary reads.</p></div>
+        <div><h3>Corrected comparators (v2)</h3><p>IsoQuant now uses a freshly built SIRV gene database (the sirv_051 one had no exons for SIRV1–7) and <code>--polya_trimmed all</code>. FLAIR without annotation now runs <code>flair transcriptome</code>; the sirv_051 run collapsed uncorrected spliced reads only. On BD144_kin this moved IsoQuant from F1 0.57 to 0.66 (GTF) and 0.76 (none), and FLAIR without annotation from 0.01 to 0.65.</p></div>
+        <div><h3>Alignment</h3><p>minimap2 <code>-ax splice:hq -uf --secondary=no --MD</code> for every caller except Iso-Seq collapse/Pigeon, which need pbmm2. FlightCollapse reads the untrimmed BAM. Other callers get the 3′-trimmed BAM, with barcode, UMI and poly(A) removed. No extra identity or coverage gates.</p></div>
+        <div><h3>No-annotation arm</h3><p>FlightCollapse gets a header-only GTF. Bambu, IsoQuant and Iso-Seq collapse run in their native de novo modes (IsoQuant told the reads are poly(A)-trimmed). FLAIR 3 refuses to run with neither a GTF nor junctions, so <code>flair transcriptome</code> gets a junction BED built from the long reads themselves (support ≥ 3). FLAMES, Isosceles and Pigeon require an annotation. Given a null GTF (one 10 bp ERCC decoy), FLAMES and Isosceles exit with an error and Pigeon skips every SIRV contig. All three are scored as zero models at the origin. <span id="callerNote"></span></p></div>
+        <div><h3>FlightCollapse 0.6.0</h3><p>Version 0.6.0 applies two consolidation rules. Same-chain models merge when their 3′ ends are within N bp (0.6.0 default 500 bp) onto the annotated or best-supported end. A reference-free filter then folds a model into a container when its intron chain is a contiguous sub-chain (±5 bp) of it, its terminal exons sit inside the container’s exons (±50 bp) and the container has ≥ 2× its reads. FSM models are never removed. Reads move with the models. The 0.6.0 line is computed by the shipped module on each sample’s 0.5.1 native output.</p></div>
+      </div>
+    </article>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script id="bench-data" type="application/json">/*__DATA__*/</script>
+<script>
+(() => {
+"use strict";
+const DATA = JSON.parse(document.getElementById("bench-data").textContent);
+const SIDS = ["BD144_kin","BD144_HM","BD144_ND"];
+const READY = SIDS.filter(s => DATA.samples[s] && DATA.samples[s].ready);
+const NS = [0,50,100,200,300,500,750,1000,2000];
+const LIVE = [0,30,50,100,200,300,500,750,1000,2000];
+const SUPLABEL = {native:"native output", ge1:"≥1 read", ge2:"≥2 reads", ge5:"≥5 reads", ge10:"≥10 reads", ge20:"≥20 reads", ge50:"≥50 reads"};
+const STRATLABEL = {conv:"69 conventional SIRVs", all:"all 84 SIRVs", long:"15 long constructs"};
+const ARMLABEL = {reference_supplied:"SIRV GTF supplied", annotation_free:"no annotation"};
+// caller registry: key -> [label, colorVar, hollow]
+const C = {
+  Bambu:["Bambu","--c-bambu",false], IsoQuant:["IsoQuant","--c-iq",false], FLAIR:["FLAIR","--c-flair",false], FLAMES:["FLAMES","--c-flames",false],
+  Isosceles_min1:["Isosceles min1","--c-isosc",true], Isosceles_min50:["Isosceles min50","--c-isosc",false],
+  IsoSeq_Pigeon:["Iso-Seq + Pigeon","--c-isoseq",false], IsoSeq_collapse:["Iso-Seq collapse","--c-isoseq",true],
+  FLAMES_nullGTF:["FLAMES","--c-null",false], Isosceles_min1_nullGTF:["Isosceles min1","--c-null",false], Isosceles_min50_nullGTF:["Isosceles min50","--c-null",false], IsoSeq_Pigeon_nullGTF:["Iso-Seq + Pigeon","--c-null",false],
+};
+const ORDER = {reference_supplied:["Bambu","IsoQuant","FLAIR","FLAMES","Isosceles_min1","Isosceles_min50","IsoSeq_Pigeon"],
+               annotation_free:["Bambu","IsoQuant","FLAIR","IsoSeq_collapse","FLAMES_nullGTF","Isosceles_min1_nullGTF","Isosceles_min50_nullGTF","IsoSeq_Pigeon_nullGTF"]};
+const SHAPES = {BD144_kin:d3.symbolCircle, BD144_HM:d3.symbolSquare, BD144_ND:d3.symbolTriangle};
+const SCOL = {BD144_kin:"--s0", BD144_HM:"--s1", BD144_ND:"--s2"};
+const NULLWHY = {"FLAMES":"exits with error: no transcript assembly without annotation", "Isosceles min1":"exits with error preparing introns", "Isosceles min50":"exits with error preparing introns", "Iso-Seq + Pigeon":"skips every SIRV contig, 0 classified"};
+const KN = ["Exact model","Right chain, ends off","Fragment","Novel junction","Other combination"];
+
+const S = {sample: READY[0], arm:"annotation_free", stratum:"conv", crit:"exact", sup:"native", fc:new Set(["post","sub"]), dumb:6};
+try { const sv = JSON.parse(localStorage.getItem("sirvbench") || "{}"); Object.assign(S, {arm:sv.arm||S.arm, stratum:sv.stratum||S.stratum, crit:sv.crit||S.crit, sup:sv.sup||S.sup}); } catch(e) {}
+const persist = () => { try { localStorage.setItem("sirvbench", JSON.stringify({arm:S.arm, stratum:S.stratum, crit:S.crit, sup:S.sup})); } catch(e) {} };
+
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col = k => css(C[k] ? C[k][1] : "--c-fc");
+const f3 = v => v.toFixed(3), pct = v => (100*v).toFixed(1) + "%";
+const shortName = (t, W) => W < 620 ? t.replace("FlightCollapse", "FC").replace("Iso-Seq + Pigeon / collapse", "Iso-Seq").replace("Iso-Seq + Pigeon", "Pigeon").replace("Iso-Seq collapse", "Iso-Seq coll.") : t;
+const samplesInView = () => S.sample === "all" ? READY : [S.sample];
+const cell = (sid, arm=S.arm, sup=S.sup) => DATA.samples[sid].metrics[arm][sup];
+const M = (entry, crit=S.crit, st=S.stratum) => entry ? entry[crit][st] : null; // [pred, matched, rec, truth, P, R, F1]
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(ev, title, rows){
+  tip.innerHTML = `<div class="t">${title}</div><div class="kv">${rows.map(([a,b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div>`;
+  tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = Math.max(8,x) + "px"; tip.style.top = Math.max(8,y) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+const mrows = m => [["Models", m[0].toLocaleString()],["Matched models", m[1].toLocaleString()],["Truth recovered", `${m[2]} / ${m[3]}`],["Precision", f3(m[4])],["Recall", f3(m[5])],["F1", f3(m[6])]];
+
+/* ---------- controls ---------- */
+function seg(id, key, onChange){
+  const el = document.getElementById(id);
+  const sync = () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v) === String(S[key]) ? "true" : "false"));
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S[key] = isNaN(+b.dataset.v) || key !== "dumb" ? b.dataset.v : +b.dataset.v; sync(); persist(); onChange(); });
+  sync(); return sync;
+}
+function buildSampleSeg(){
+  const el = document.getElementById("segSample");
+  const opts = SIDS.map(s => [s, s, READY.includes(s)]).concat([["all","All samples", READY.length > 1]]);
+  el.innerHTML = opts.map(([v,l,ok]) => `<button type="button" data-v="${v}" ${ok ? "" : "disabled title=\"Pipeline still running\""}>${l}${ok || v === "all" ? "" : " · pending"}</button>`).join("");
+}
+
+/* ---------- verdict ---------- */
+function renderVerdict(){
+  const el = document.getElementById("verdict");
+  const sid = S.sample === "all" ? READY[0] : S.sample; const c = cell(sid);
+  const fc = n => M(c.FC_post[n]);
+  const f6 = c.FC_060 ? M(c.FC_060[200]) : null;
+  const comps = ORDER[S.arm].filter(k => c[k]).map(k => [k, M(c[k])]).filter(([,m]) => m[0] > 0).sort((a,b) => b[1][6] - a[1][6]);
+  const best = comps[0]; const f0 = fc(0), f200 = fc(200), f500 = fc(500);
+  const dp = v => `${v >= 0 ? "+" : ""}${(100*v).toFixed(1)}`;
+  el.innerHTML = `${S.sample === "all" ? "All samples plotted. Summary for " : ""}<b>${sid}</b>, ${ARMLABEL[S.arm]}, ${STRATLABEL[S.stratum]}, ${SUPLABEL[S.sup]}, ${S.crit === "exact" ? "exact models" : "splice chains"}.<br>
+    FlightCollapse N=200: P <span class="num">${f3(f200[4])}</span> · R <span class="num">${f3(f200[5])}</span> · F1 <span class="num">${f3(f200[6])}</span>
+    (vs N=0: precision ${dp(f200[4]-f0[4])} pts, recall ${dp(f200[5]-f0[5])} pts). N=500: precision ${dp(f500[4]-f0[4])}, recall ${dp(f500[5]-f0[5])}.<br>
+    ${f6 ? `<b>FlightCollapse 0.6.0</b> (N=200 + fragment filter): P <span class="num">${f3(f6[4])}</span> · R <span class="num">${f3(f6[5])}</span> · F1 <span class="num">${f3(f6[6])}</span>.<br>` : ""}
+    Best comparator by F1: <b>${best ? C[best[0]][0] : "—"}</b> ${best ? `P <span class="num">${f3(best[1][4])}</span> · R <span class="num">${f3(best[1][5])}</span> · F1 <span class="num">${f3(best[1][6])}</span>` : ""}.`;
+}
+
+/* ---------- PR plane ---------- */
+function renderPR(){
+  const host = document.getElementById("prChart"); host.innerHTML = "";
+  document.getElementById("prTitle").textContent = `Precision and recall · ${ARMLABEL[S.arm]} · ${STRATLABEL[S.stratum]} · ${SUPLABEL[S.sup]}`;
+  const W = Math.max(320, host.clientWidth), H = Math.round(Math.min(560, Math.max(340, W * 0.5)));
+  const m = {t:14, r:24, b:44, l:52};
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role","img").attr("aria-label","Precision-recall scatter");
+  const x = d3.scaleLinear([0,1],[m.l, W - m.r]), y = d3.scaleLinear([0,1.02],[H - m.b, m.t]);
+  svg.append("g").attr("class","gridl").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H-m.b-m.t)).tickFormat(""));
+  svg.append("g").attr("class","gridl").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format(".1f")));
+  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".1f")));
+  svg.append("text").attr("class","axlabel").attr("x", W - m.r).attr("y", H - 8).attr("text-anchor","end").text(S.crit === "exact" ? "Recall (truth models recovered exactly)" : "Recall (truth splice chains recovered)");
+  svg.append("text").attr("class","axlabel").attr("transform",`translate(13,${m.t})rotate(-90)`).attr("text-anchor","end").text("Precision (reported models that match)");
+  // iso-F1
+  const iso = svg.append("g").attr("fill","none").attr("stroke", css("--grid")).attr("stroke-dasharray","2 3");
+  for (const f of [.2,.4,.6,.8]){ const pts = d3.range(f/(2-f)+.001, 1.0001, .01).map(r => [r, f*r/(2*r-f)]).filter(([r,p]) => p <= 1.02 && p >= 0);
+    iso.append("path").attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1]))(pts));
+    const last = pts[pts.length-1]; svg.append("text").attr("x", x(last[0]) - 2).attr("y", y(last[1]) - 4).attr("text-anchor","end").attr("font-size",10).attr("fill", css("--muted")).text(`F1 ${f}`); }
+  // window band labels via FC line
+  const labels = []; const marks = [];
+  const sids = samplesInView();
+  const fcCol = css("--c-fc");
+  for (const sid of sids){
+    const c = cell(sid); const shape = d3.symbol().type(SHAPES[sid]);
+    const lines = [];
+    if (S.fc.has("live")) lines.push(["live", LIVE.map(n => [n, M(c.FC_live[n])]).filter(d => d[1]), "5 4"]);
+    if (S.fc.has("post")) lines.push(["post", NS.map(n => [n, M(c.FC_post[n])]).filter(d => d[1]), null]);
+    if (S.fc.has("sub") && c.FC_060) lines.push(["sub", NS.map(n => [n, M(c.FC_060[n])]).filter(d => d[1]), "1.5 3"]);
+    for (const [kind, pts, dash] of lines){
+      if (!pts.length) continue;
+      svg.append("path").attr("d", d3.line().x(d => x(d[1][5])).y(d => y(d[1][4]))(pts)).attr("fill","none").attr("stroke", fcCol).attr("stroke-width", 2).attr("stroke-dasharray", dash).attr("stroke-linejoin","round").attr("opacity", kind === "post" ? 1 : .85);
+      for (const [n, mm] of pts){
+        const inWin = kind !== "live" && (n === 200 || n === 500);
+        const g = svg.append("path").attr("transform",`translate(${x(mm[5])},${y(mm[4])})`).attr("d", shape.size(inWin ? 110 : 52)())
+          .attr("fill", inWin ? fcCol : css("--surface")).attr("stroke", fcCol).attr("stroke-width", 1.6).style("cursor","pointer");
+        const name = kind === "live" ? `FlightCollapse 0.5.1 live end3=${n}` : kind === "sub" ? `FlightCollapse 0.6.0, N=${n} + fragment filter` : `FlightCollapse 0.5.1 + post-hoc 3′ N=${n}`;
+        g.on("mousemove", ev => showTip(ev, `${name}${sids.length > 1 ? " · " + sid : ""}`, mrows(mm))).on("mouseleave", hideTip);
+        marks.push([x(mm[5]), y(mm[4])]);
+        if (sid === sids[0] && ((kind === "post" && [0,200,500,2000].includes(n)) || (kind !== "post" && (n === 0 || n === 2000 || (kind === "sub" && n === 200)))))
+          labels.push({x:x(mm[5]), y:y(mm[4]), text: kind === "live" ? `live ${n}` : kind === "sub" ? `0.6.0 N=${n}` : `N=${n}`, color: fcCol, small:true});
+      }
+    }
+    // comparators
+    const nullAt0 = [];
+    for (const k of ORDER[S.arm]){
+      const mm = M(c[k]); if (!mm) continue;
+      if (k.endsWith("_nullGTF") || mm[0] === 0){ nullAt0.push(C[k][0]); continue; }
+      const sym = svg.append("path").attr("transform",`translate(${x(mm[5])},${y(mm[4])})`).attr("d", shape.size(90)())
+        .attr("fill", C[k][2] ? css("--surface") : col(k)).attr("stroke", C[k][2] ? col(k) : css("--surface")).attr("stroke-width", C[k][2] ? 2 : 1.5).style("cursor","pointer");
+      sym.on("mousemove", ev => showTip(ev, `${C[k][0]}${sids.length > 1 ? " · " + sid : ""}`, mrows(mm))).on("mouseleave", hideTip);
+      marks.push([x(mm[5]), y(mm[4])]);
+      if (sid === sids[0]) labels.push({x:x(mm[5]), y:y(mm[4]), text:C[k][0], color: css("--ink-2")});
+    }
+    if (nullAt0.length && sid === sids[0]){
+      svg.append("path").attr("d", d3.symbol().type(d3.symbolCross).size(110)()).attr("fill", css("--c-null")).attr("transform",`translate(${x(0)},${y(0)}) rotate(45)`)
+        .style("cursor","pointer").on("mousemove", ev => showTip(ev, "0 SIRV models (P = R = 0)", nullAt0.map(n => [n, NULLWHY[n] || "no models"]))).on("mouseleave", hideTip);
+      const bx = x(0) + 14, by = y(0) - 34 - 14 * (nullAt0.length - 1);
+      svg.append("text").attr("x", bx).attr("y", by - 15).attr("font-size", 10.5).attr("font-weight", 600).attr("fill", css("--ink-2")).text("At the origin (0 models):");
+      nullAt0.forEach((n, i) => svg.append("text").attr("x", bx).attr("y", by + 14 * i).attr("font-size", 10.5).attr("fill", css("--muted")).text(W < 700 ? n : `${n} · ${NULLWHY[n] || ""}`));
+    }
+  }
+  placeLabels(svg, labels, marks, [m.l, m.t, W - m.r, H - m.b]);
+  renderPRLegend(sids);
+}
+function placeLabels(svg, labels, marks, bounds){
+  const boxes = marks.map(([x,y]) => [x-6,y-6,x+6,y+6]);
+  const fits = b => b[0] >= bounds[0] && b[2] <= bounds[2] + 20 && b[1] >= bounds[1] - 4 && b[3] <= bounds[3];
+  const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const fs = 11.5;
+  for (const L of labels){
+    const w = L.text.length * (L.small ? 6.2 : 6.6), h = 13;
+    const cands = [[8,-4],[8,12],[-8-w,-4],[-8-w,12],[-w/2,-12],[-w/2,22],[10,-16],[-w-10,-16],[10,26],[-w-10,26]];
+    let pick = null;
+    for (const [dx,dy] of cands){ const b = [L.x+dx, L.y+dy-h+3, L.x+dx+w, L.y+dy+3]; if (fits(b) && free(b)){ pick = [dx,dy,b]; break; } }
+    if (!pick) continue;
+    boxes.push(pick[2]);
+    svg.append("text").attr("x", L.x + pick[0]).attr("y", L.y + pick[1]).attr("font-size", L.small ? 10.5 : fs).attr("font-weight", L.small ? 600 : 500)
+      .attr("fill", L.color).attr("font-family", L.small ? css("--mono") : null).text(L.text).style("pointer-events","none");
+  }
+}
+function renderPRLegend(sids){
+  const items = [`<span><span class="sw" style="background:var(--c-fc)"></span>FlightCollapse (filled = N 200/500; dotted = 0.6.0)</span>`];
+  const seen = new Set();
+  for (const k of ORDER[S.arm]){ if (k.endsWith("_nullGTF")) continue; const [l,v,h] = C[k]; if (seen.has(l)) continue; seen.add(l);
+    items.push(`<span><span class="sw" style="${h ? `border:2px solid var(${v});background:transparent` : `background:var(${v})`}"></span>${l}</span>`); }
+  if (S.arm === "annotation_free") items.push(`<span><svg width="12" height="12" viewBox="-6 -6 12 12" style="display:inline"><path d="${d3.symbol().type(d3.symbolCross).size(60)()}" transform="rotate(45)" fill="var(--c-null)"/></svg>FLAMES, Isosceles min1/min50, Iso-Seq + Pigeon (0 models)</span>`);
+  if (sids.length > 1) items.push(...sids.map(s => `<span><svg width="12" height="12" viewBox="-6 -6 12 12" style="display:inline"><path d="${d3.symbol().type(SHAPES[s]).size(50)()}" fill="var(--muted)"/></svg>${s}</span>`));
+  document.getElementById("prLegend").innerHTML = items.join("");
+}
+
+/* ---------- composition ---------- */
+function renderComp(){
+  const host = document.getElementById("compChart"); host.innerHTML = "";
+  const sids = samplesInView(); const st = S.stratum;
+  const keys = ORDER[S.arm].filter(k => !k.endsWith("_nullGTF"));
+  const rows = [];
+  for (const k of [["FC060_N200","FlightCollapse 0.6.0 (N=200)"],["FC_N200","FC 0.5.1 + post-hoc N=200"],["FC_N0","FC 0.5.1, N=0"], ...keys.map(k => [k, C[k][0]])]){
+    for (const sid of sids){ const comp = DATA.samples[sid].composition[S.arm]; if (!comp || !comp[k[0]]) continue;
+      const c = st === "all" ? comp[k[0]].conv.map((v,i) => v + comp[k[0]].long[i]) : comp[k[0]][st];
+      rows.push({key:k[0], label:k[1], sid, c, n:d3.sum(c)}); }
+  }
+  const nullRows = S.arm === "annotation_free" ? ORDER[S.arm].filter(k => k.endsWith("_nullGTF")).map(k => C[k][0]) : [];
+  const W = Math.max(320, host.clientWidth); const rh = sids.length > 1 ? 15 : 22; const lw = Math.min(170, W*0.36);
+  const H = rows.length * (rh + (sids.length > 1 ? 3 : 6)) + 30 + (sids.length > 1 ? 6 * 9 : 0) + 16 + nullRows.length * 20;
+  const svg = d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0,1],[lw, W - 64]); const ks = ["--k0","--k1","--k2","--k3","--k4"];
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%")));
+  let y = 18; let prev = null;
+  svg.append("text").attr("x", W - 58).attr("y", 11).attr("font-size", 10).attr("fill", css("--muted")).attr("letter-spacing", ".06em").text("MODELS");
+  for (const r of rows){
+    if (sids.length > 1 && prev && prev !== r.key) y += 6; prev = r.key;
+    let acc = 0;
+    const lbl = sids.length > 1 ? `${r.label} · ${r.sid.replace("BD144_","")}` : r.label;
+    svg.append("text").attr("x", lw - 8).attr("y", y + rh/2 + 4).attr("text-anchor","end").attr("font-size", 11.5).attr("font-weight", r.key.startsWith("FC") ? 600 : 400)
+      .attr("fill", r.key.startsWith("FC") ? css("--c-fc") : css("--ink-2")).text(shortName(lbl, W));
+    r.c.forEach((v, i) => { if (!v) return; const f = v / Math.max(1, r.n);
+      svg.append("rect").attr("x", x(acc) + (acc > 0 ? 1 : 0)).attr("y", y).attr("height", rh).attr("width", Math.max(1, x(acc+f) - x(acc) - (acc > 0 ? 1 : 0)))
+        .attr("fill", css(ks[i])).attr("rx", 2)
+        .on("mousemove", ev => showTip(ev, `${lbl}`, [[KN[i], `${v} of ${r.n} (${pct(f)})`]])).on("mouseleave", hideTip);
+      acc += f; });
+    svg.append("text").attr("x", W - 58).attr("y", y + rh/2 + 4).attr("font-size", 11).attr("font-family", css("--mono")).attr("fill", css("--muted")).text(`${r.n.toLocaleString()}`);
+    y += rh + (sids.length > 1 ? 3 : 6);
+  }
+  for (const n of nullRows){
+    svg.append("text").attr("x", lw - 8).attr("y", y + 13).attr("text-anchor","end").attr("font-size", 11.5).attr("fill", css("--muted")).text(shortName(n, W));
+    svg.append("text").attr("x", lw).attr("y", y + 13).attr("font-size", 11).attr("fill", css("--muted")).text(W < 620 ? "0 models (needs annotation)" : `0 models · ${NULLWHY[n] || ""}`);
+    svg.append("text").attr("x", W - 58).attr("y", y + 13).attr("font-size", 11).attr("font-family", css("--mono")).attr("fill", css("--muted")).text("0");
+    y += 20;
+  }
+  document.getElementById("compLegend").innerHTML = KN.map((k,i) => `<span><span class="sq" style="background:var(${ks[i]})"></span>${k}</span>`).join("");
+}
+
+/* ---------- dumbbell ---------- */
+function renderDumb(){
+  const host = document.getElementById("dumbChart"); host.innerHTML = "";
+  const sids = samplesInView(); const idx = S.dumb;
+  const pairs = [["FC200","FlightCollapse 0.6.0",c => c.FC_060 ? c.FC_060[200] : c.FC_post[200], c => c.FC_060 ? c.FC_060[200] : c.FC_post[200]],
+    ["Bambu","Bambu",c => c.Bambu, c => c.Bambu],["IsoQuant","IsoQuant",c => c.IsoQuant, c => c.IsoQuant],["FLAIR","FLAIR",c => c.FLAIR, c => c.FLAIR],
+    ["FLAMES","FLAMES",c => c.FLAMES, c => c.FLAMES_nullGTF],["Isosceles_min50","Isosceles min50",c => c.Isosceles_min50, c => c.Isosceles_min50_nullGTF],
+    ["Isosceles_min1","Isosceles min1",c => c.Isosceles_min1, c => c.Isosceles_min1_nullGTF],["IsoSeq","Iso-Seq + Pigeon / collapse",c => c.IsoSeq_Pigeon, c => c.IsoSeq_collapse]];
+  const rows = [];
+  for (const [k, label, fr, fn] of pairs) for (const sid of sids){
+    const a = M(fr(cell(sid,"reference_supplied"))), b = M(fn(cell(sid,"annotation_free")));
+    if (!a || !b) continue; rows.push({k, label, sid, a:a[idx], b:b[idx], ma:a, mb:b}); }
+  const W = Math.max(300, host.clientWidth); const lw = Math.min(150, W*.38); const rh = sids.length > 1 ? 16 : 26;
+  const H = rows.length * rh + 34 + (sids.length > 1 ? pairs.length * 6 : 0);
+  const svg = d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0,1],[lw, W - 16]);
+  svg.append("g").attr("class","gridl").attr("transform",`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H-28)).tickFormat(""));
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format(".1f")));
+  let y = 8, prev = null; const name = {6:"F1",5:"Recall",4:"Precision"}[idx];
+  for (const r of rows){
+    if (sids.length > 1 && prev && prev !== r.k) y += 6; prev = r.k;
+    const cy = y + rh/2; const cc = r.k === "FC200" ? css("--c-fc") : r.k === "IsoSeq" ? col("IsoSeq_Pigeon") : col(r.k);
+    svg.append("text").attr("x", lw - 10).attr("y", cy + 4).attr("text-anchor","end").attr("font-size", 11.5).attr("font-weight", r.k === "FC200" ? 600 : 400)
+      .attr("fill", r.k === "FC200" ? css("--c-fc") : css("--ink-2")).text(shortName(sids.length > 1 ? `${r.label} · ${r.sid.replace("BD144_","")}` : r.label, W));
+    svg.append("line").attr("x1", x(Math.min(r.a,r.b))).attr("x2", x(Math.max(r.a,r.b))).attr("y1", cy).attr("y2", cy).attr("stroke", cc).attr("stroke-width", 2.5).attr("opacity", .45);
+    const t = ev => showTip(ev, `${r.label}${sids.length > 1 ? " · " + r.sid : ""}`, [[`${name}, GTF supplied`, f3(r.a)],[`${name}, no annotation`, f3(r.b)],["Change", `${r.b - r.a >= 0 ? "+" : ""}${f3(r.b - r.a)}`],["Models (GTF / none)", `${r.ma[0]} / ${r.mb[0]}`]]);
+    svg.append("circle").attr("cx", x(r.a)).attr("cy", cy).attr("r", 5.5).attr("fill", cc).attr("stroke", css("--surface")).attr("stroke-width", 1.5).on("mousemove", t).on("mouseleave", hideTip);
+    svg.append("circle").attr("cx", x(r.b)).attr("cy", cy).attr("r", 5).attr("fill", css("--surface")).attr("stroke", cc).attr("stroke-width", 2).on("mousemove", t).on("mouseleave", hideTip);
+    y += rh;
+  }
+  svg.append("text").attr("class","axlabel").attr("x", W - 16).attr("y", H - 26).attr("text-anchor","end").text(`${name} · ${STRATLABEL[S.stratum]}`);
+}
+
+/* ---------- sweep ---------- */
+function renderSweep(){
+  const host = document.getElementById("sweepChart"); host.innerHTML = "";
+  const sids = samplesInView(); const W = Math.max(320, host.clientWidth);
+  const panels = [["Precision",4,[0,1]],["Recall",5,[0,1]],["Models reported",0,null]];
+  const narrow = W < 760; const pw = narrow ? W : (W - 24) / 3; const ph = 230;
+  const H = narrow ? ph * 3 + 30 : ph + 8;
+  const svg = d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const arms = ["reference_supplied","annotation_free"]; const dashes = {reference_supplied:null, annotation_free:"5 4"};
+  panels.forEach(([title, idx, dom], pi) => {
+    const ox = narrow ? 0 : pi * (pw + 12), oy = narrow ? pi * (ph + 10) : 0;
+    const m = {t:24, r:14, b:36, l:46};
+    const x = d3.scalePoint(NS.map(String), [ox + m.l, ox + pw - m.r]);
+    let maxv = 0; const series = [];
+    for (const sid of sids) for (const arm of arms){
+      const c = cell(sid, arm); const pts = NS.map(n => [n, M(c.FC_post[n])]).filter(d => d[1]); if (!pts.length) continue;
+      series.push({sid, arm, kind:"post", pts}); maxv = Math.max(maxv, ...pts.map(d => d[1][idx]));
+      if (S.fc.has("sub") && c.FC_060){ const p2 = NS.map(n => [n, M(c.FC_060[n])]).filter(d => d[1]); series.push({sid, arm, kind:"sub", pts:p2}); maxv = Math.max(maxv, ...p2.map(d => d[1][idx])); }
+    }
+    const y = d3.scaleLinear(dom || [0, maxv * 1.08], [oy + ph - m.b, oy + m.t]);
+    const x200 = x("200"), x500 = x("500");
+    svg.append("rect").attr("x", x200 - 6).attr("y", oy + m.t).attr("width", x500 - x200 + 12).attr("height", ph - m.t - m.b).attr("fill", css("--band"));
+    svg.append("g").attr("class","gridl").attr("transform",`translate(${ox + m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(pw - m.l - m.r)).tickFormat(""));
+    svg.append("g").attr("class","ax").attr("transform",`translate(0,${oy + ph - m.b})`).call(d3.axisBottom(x).tickFormat(d => d === "1000" ? "1k" : d === "2000" ? "2k" : d));
+    svg.append("g").attr("class","ax").attr("transform",`translate(${ox + m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(dom ? d3.format(".1f") : d3.format("d")));
+    svg.append("text").attr("x", ox + m.l).attr("y", oy + 14).attr("font-size", 12).attr("font-weight", 600).attr("fill", css("--ink")).text(title);
+    svg.append("text").attr("class","axlabel").attr("x", ox + pw - m.r).attr("y", oy + ph - 6).attr("text-anchor","end").text("post-hoc 3′ N (bp)");
+    for (const s of series){
+      const color = sids.length > 1 ? css(SCOL[s.sid]) : css("--c-fc");
+      const dash = s.kind === "sub" ? "1.5 3" : dashes[s.arm];
+      svg.append("path").attr("d", d3.line().x(d => x(String(d[0]))).y(d => y(d[1][idx]))(s.pts)).attr("fill","none").attr("stroke", color).attr("stroke-width", 2).attr("stroke-dasharray", dash);
+      for (const [n, mm] of s.pts){
+        svg.append("circle").attr("cx", x(String(n))).attr("cy", y(mm[idx])).attr("r", 3.6).attr("fill", s.arm === "reference_supplied" ? color : css("--surface")).attr("stroke", color).attr("stroke-width", 1.5)
+          .on("mousemove", ev => showTip(ev, `N=${n} · ${ARMLABEL[s.arm]}${s.kind === "sub" ? " · FlightCollapse 0.6.0" : " · 0.5.1 + post-hoc"}${sids.length > 1 ? " · " + s.sid : ""}`, mrows(mm))).on("mouseleave", hideTip);
+      }
+    }
+  });
+  const leg = [`<span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="var(--ink-2)" stroke-width="2"/></svg>SIRV GTF supplied</span>`,
+    `<span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="var(--ink-2)" stroke-width="2" stroke-dasharray="5 4"/></svg>No annotation</span>`,
+    `<span><span class="sq" style="background:var(--band);border:1px solid var(--line)"></span>200–500 bp window</span>`];
+  if (S.fc.has("sub")) leg.push(`<span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="var(--ink-2)" stroke-width="2.5" stroke-dasharray="1.5 3"/></svg>0.6.0 (+ fragment filter)</span>`);
+  if (sids.length > 1) leg.push(...sids.map(s => `<span><span class="sq" style="background:var(${SCOL[s]})"></span>${s}</span>`));
+  document.getElementById("sweepLegend").innerHTML = leg.join("");
+}
+
+/* ---------- table ---------- */
+let sortKey = "f1", sortAsc = false;
+function renderTable(){
+  const t = document.getElementById("tbl"); const sids = samplesInView();
+  const rows = [];
+  for (const sid of sids){
+    const c = cell(sid);
+    for (const n of NS) if (c.FC_post[n]) rows.push({name:`FlightCollapse 0.5.1 + post-hoc 3′ N=${n}`, sid, color:"--c-fc", m:M(c.FC_post[n]), fc:true, ord:n});
+    if (S.fc.has("sub") && c.FC_060) for (const n of NS) if (c.FC_060[n]) rows.push({name:`FlightCollapse 0.6.0, N=${n}${n === 200 ? " (default)" : ""}`, sid, color:"--c-fc", m:M(c.FC_060[n]), fc:true, ord:5000+n});
+    if (c.FC_060_run) for (const n of Object.keys(c.FC_060_run)) rows.push({name:`FlightCollapse 0.6.0 run, N=${n}`, sid, color:"--c-fc", m:M(c.FC_060_run[n]), fc:true, ord:6000+n});
+    if (S.fc.has("live")) for (const n of LIVE) if (c.FC_live[n]) rows.push({name:`FlightCollapse live end3=${n}`, sid, color:"--c-fc", m:M(c.FC_live[n]), fc:true, ord:3000+n});
+    for (const k of ORDER[S.arm]) if (c[k]) rows.push({name: C[k][0] + (k.endsWith("_nullGTF") ? " (null GTF)" : ""), sid, color:C[k][1], m:M(c[k]), null:k.endsWith("_nullGTF")});
+  }
+  if (sids.length > 1){
+    const by = new Map();
+    for (const r of rows){ if (!by.has(r.name)) by.set(r.name, {name:r.name, color:r.color, fc:r.fc, null:r.null, per:{}}); by.get(r.name).per[r.sid] = r.m; }
+    const prow = [...by.values()].map(o => ({...o, f1: d3.mean(sids, s => o.per[s] ? o.per[s][6] : NaN), p: d3.mean(sids, s => o.per[s] ? o.per[s][4] : NaN), r: d3.mean(sids, s => o.per[s] ? o.per[s][5] : NaN)}));
+    const pv = o => ({name:o.name, p:o.p, r:o.r, f1:o.f1})[sortKey] ?? o.f1;
+    prow.sort((a,b) => { const va = pv(a), vb = pv(b); const c = typeof va === "string" ? va.localeCompare(vb) : va - vb; return sortAsc ? c : -c; });
+    const cols = [["name","Caller / setting"], ...sids.map(s => [s, `${s} · P / R / F1`]), ["p","Mean P"],["r","Mean R"],["f1","Mean F1"]];
+    t.innerHTML = `<thead><tr>${cols.map(([k,l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortAsc ? "ascending" : "descending"}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+      prow.map(o => `<tr class="${o.fc ? "fc" : ""} ${o.null ? "null" : ""}"><td><span class="sw" style="background:var(${o.color})"></span>${o.name}</td>${sids.map(s => `<td>${o.per[s] ? `${f3(o.per[s][4])} / ${f3(o.per[s][5])} / <b>${f3(o.per[s][6])}</b>` : "—"}</td>`).join("")}<td>${f3(o.p)}</td><td>${f3(o.r)}</td><td>${f3(o.f1)}<span class="bar" style="width:${Math.round(o.f1*60)}px;background:var(${o.color})"></span></td></tr>`).join("") + `</tbody>`;
+  } else {
+  const val = r => ({name:r.name, sid:r.sid, models:r.m[0], matched:r.m[1], rec:r.m[2], p:r.m[4], r:r.m[5], f1:r.m[6]})[sortKey];
+  rows.sort((a,b) => { const va = val(a), vb = val(b); const c = typeof va === "string" ? va.localeCompare(vb) : va - vb; return sortAsc ? c : -c; });
+  const cols = [["name","Caller / setting"], ["models","Models"],["matched","Matched"],["rec","Truth recovered"],["p","Precision"],["r","Recall"],["f1","F1"]];
+  t.innerHTML = `<thead><tr>${cols.map(([k,l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortAsc ? "ascending" : "descending"}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.fc ? "fc" : ""} ${r.null ? "null" : ""}"><td><span class="sw" style="background:var(${r.color})"></span>${r.name}</td><td>${r.m[0].toLocaleString()}</td><td>${r.m[1].toLocaleString()}</td><td>${r.m[2]} / ${r.m[3]}</td><td>${f3(r.m[4])}</td><td>${f3(r.m[5])}</td><td>${f3(r.m[6])}<span class="bar" style="width:${Math.round(r.m[6]*60)}px;background:var(${r.color})"></span></td></tr>`).join("") + `</tbody>`;
+  }
+  t.querySelectorAll("th").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; if (sortKey === k) sortAsc = !sortAsc; else { sortKey = SIDS.includes(k) ? "f1" : k; sortAsc = k === "name"; } renderTable(); }));
+}
+
+/* ---------- fidelity ---------- */
+function renderFid(){
+  const host = document.getElementById("fidChart"); host.innerHTML = "";
+  const sids = READY.filter(s => DATA.samples[s].fidelity && DATA.samples[s].fidelity.bins);
+  if (!sids.length){ host.innerHTML = `<div class="pending">Read-fidelity tables not available yet.</div>`; return; }
+  const bins = DATA.samples[sids[0]].fidelity.bins.map(b => b.length_bin_kb);
+  const W = Math.max(300, host.clientWidth), H = 250, m = {t:14, r:16, b:40, l:44};
+  const svg = d3.select(host).append("svg").attr("viewBox",`0 0 ${W} ${H}`);
+  const x = d3.scalePoint(bins, [m.l, W - m.r]).padding(.3), y = d3.scaleLinear([0,100],[H - m.b, m.t]);
+  svg.append("g").attr("class","gridl").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickFormat(d => d.replace(" kb","")));
+  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%"));
+  svg.append("text").attr("class","axlabel").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor","end").text("SIRV length (kb)");
+  for (const sid of sids){
+    const b = DATA.samples[sid].fidelity.bins; const color = sids.length > 1 ? css(SCOL[sid]) : css("--k0");
+    const pts = b.map(r => [r.length_bin_kb, +r.exact_percent, +r.reads, +r.strict_artifact_percent]);
+    svg.append("path").attr("d", d3.line().x(d => x(d[0])).y(d => y(d[1]))(pts)).attr("fill","none").attr("stroke", color).attr("stroke-width", 2);
+    const hi = S.sample === "all" || S.sample === sid;
+    for (const p of pts) svg.append("circle").attr("cx", x(p[0])).attr("cy", y(p[1])).attr("r", hi ? 4 : 3).attr("fill", color).attr("stroke", css("--surface")).attr("stroke-width", 1.5)
+      .on("mousemove", ev => showTip(ev, `${sid} · ${p[0]}${p[0].includes("kb") ? "" : " kb"}`, [["Reads", p[2].toLocaleString()],["Exact structure", p[1].toFixed(1) + "%"],["Strict artifact", p[3].toFixed(2) + "%"]])).on("mouseleave", hideTip);
+  }
+  document.getElementById("fidLegend").innerHTML = sids.map(s => `<span><span class="sq" style="background:${sids.length > 1 ? `var(${SCOL[s]})` : "var(--k0)"}"></span>${s}</span>`).join("");
+}
+
+function renderNote(){ const el = document.getElementById("callerNote"); if (!el) return;
+  const v = READY.map(s => `${s}: ${DATA.samples[s].callers_version || "sirv_051 original"}`).join("; ");
+  const pend = READY.flatMap(s => (DATA.samples[s].pending || []).map(c => `${s} ${c}`));
+  el.textContent = `IsoQuant and FLAIR runs shown: ${v}.` + (pend.length ? ` Still running, not plotted: ${pend.join("; ")}.` : ""); }
+function renderAll(){ renderNote(); renderVerdict(); renderPR(); renderComp(); renderDumb(); renderSweep(); renderTable(); renderFid(); }
+
+function init(){
+  buildSampleSeg();
+  seg("segSample","sample", renderAll); seg("segArm","arm", renderAll); seg("segStratum","stratum", renderAll); seg("segCrit","crit", renderAll); seg("segDumb","dumb", renderDumb);
+  const sel = document.getElementById("selSupport"); sel.value = S.sup; sel.addEventListener("change", () => { S.sup = sel.value; persist(); renderAll(); });
+  const tg = document.getElementById("fcToggles");
+  const syncTg = () => tg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", S.fc.has(b.dataset.v) ? "true" : "false"));
+  tg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fc.has(b.dataset.v) ? S.fc.delete(b.dataset.v) : S.fc.add(b.dataset.v); syncTg(); renderAll(); });
+  syncTg(); renderAll();
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderAll, 80); }).observe(document.querySelector(".grid"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+  new MutationObserver(renderAll).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+}
+init();
+})();
+</script>

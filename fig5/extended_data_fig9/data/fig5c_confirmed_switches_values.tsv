@@ -1,0 +1,35 @@
+analysis	gene_set	label	block	n_genes	n_flagged	expected	mh_odds_ratio	q_enriched	q_depleted
+novel	GOBP_CELL_JUNCTION_ORGANIZATION	Cell junction organization	Adhesion, synapse, signalling	106.0	52.0	20.15304	4.39961	0.0	1.0
+novel	GOBP_FOCAL_ADHESION_ASSEMBLY	Focal adhesion assembly	Adhesion, synapse, signalling	18.0	14.0	3.48225	15.56994	0.0	1.0
+novel	GOBP_REGULATION_OF_CELL_SUBSTRATE_ADHESION	Cell–substrate adhesion	Adhesion, synapse, signalling	36.0	23.0	7.33069	7.95063	0.0	1.0
+novel	GOCC_SYNAPSE	Synapse	Adhesion, synapse, signalling	209.0	76.0	39.4576	2.73078	0.0	1.0
+novel	GOBP_SYNAPSE_ASSEMBLY	Synapse assembly	Adhesion, synapse, signalling	32.0	15.0	5.88317	4.0705	0.00032	1.0
+novel	REACTOME_EPH_EPHRIN_SIGNALING	EPH–ephrin signalling	Adhesion, synapse, signalling	19.0	14.0	3.57456	12.57211	0.0	1.0
+novel	GOBP_TRANSMEMBRANE_RECEPTOR_PROTEIN_TYROSINE_KINASE_SIGNALING_PATHWAY	RTK signalling	Adhesion, synapse, signalling	97.0	42.0	18.27781	3.50729	0.0	1.0
+novel	REACTOME_NERVOUS_SYSTEM_DEVELOPMENT	Nervous system development	Adhesion, synapse, signalling	86.0	39.0	16.13902	3.85396	0.0	1.0
+novel	GOCC_MICROTUBULE	Microtubule	Adhesion, synapse, signalling	71.0	20.0	14.07146	1.64566	0.11191	1.0
+novel	GOBP_PHOTOTRANSDUCTION	Phototransduction	Photoreceptor and retinal disease	13.0	5.0	2.38105	2.77577	0.10042	1.0
+novel	GOCC_PHOTORECEPTOR_OUTER_SEGMENT	Photoreceptor outer segment	Photoreceptor and retinal disease	21.0	5.0	4.43397	1.16192	0.5895	1.0
+novel	GOCC_PHOTORECEPTOR_CONNECTING_CILIUM	Connecting cilium	Photoreceptor and retinal disease	9.0	1.0	1.57553	0.58853	0.82217	1.0
+novel	GOCC_CILIUM	Cilium	Photoreceptor and retinal disease	129.0	23.0	25.81706	0.86317	0.8549	1.0
+novel	HPO_RETINAL_DYSTROPHY_OR_PIGMENTARY_RETINOPATHY	Retinal dystrophy genes (HPO)	Photoreceptor and retinal disease	82.0	18.0	16.07099	1.16189	0.48902	1.0
+novel	REACTOME_TRANSLATION	Translation	Housekeeping	16.0	1.0	2.77453	0.31315	0.93317	1.0
+novel	GOCC_RIBONUCLEOPROTEIN_COMPLEX	Ribonucleoprotein complex	Housekeeping	67.0	7.0	13.05915	0.47553	0.97897	1.0
+novel	GOCC_MITOCHONDRION	Mitochondrion	Housekeeping	240.0	39.0	44.84279	0.82932	0.93134	1.0
+known	GOBP_CELL_JUNCTION_ORGANIZATION	Cell junction organization	Adhesion, synapse, signalling	462.0	10.0	7.24129	1.40733	0.86838	1.0
+known	GOBP_FOCAL_ADHESION_ASSEMBLY	Focal adhesion assembly	Adhesion, synapse, signalling	65.0	2.0	1.02028	2.00821	0.86838	0.99237
+known	GOBP_REGULATION_OF_CELL_SUBSTRATE_ADHESION	Cell–substrate adhesion	Adhesion, synapse, signalling	146.0	4.0	2.37454	1.72553	0.86838	1.0
+known	GOCC_SYNAPSE	Synapse	Adhesion, synapse, signalling	923.0	31.0	15.10903	2.3337	0.00177	1.0
+known	GOBP_SYNAPSE_ASSEMBLY	Synapse assembly	Adhesion, synapse, signalling	111.0	5.0	1.71558	3.05447	0.13643	1.0
+known	REACTOME_EPH_EPHRIN_SIGNALING	EPH–ephrin signalling	Adhesion, synapse, signalling	74.0	0.0	1.27272	0.0	0.90059	0.57316
+known	GOBP_TRANSMEMBRANE_RECEPTOR_PROTEIN_TYROSINE_KINASE_SIGNALING_PATHWAY	RTK signalling	Adhesion, synapse, signalling	390.0	11.0	6.22153	1.84528	0.34985	1.0
+known	REACTOME_NERVOUS_SYSTEM_DEVELOPMENT	Nervous system development	Adhesion, synapse, signalling	426.0	9.0	7.12375	1.28825	0.86838	0.94391
+known	GOCC_MICROTUBULE	Microtubule	Adhesion, synapse, signalling	314.0	12.0	5.1585	2.49442	0.04963	1.0
+known	GOBP_PHOTOTRANSDUCTION	Phototransduction	Photoreceptor and retinal disease	42.0	1.0	0.6585	1.56201	0.86838	0.85746
+known	GOCC_PHOTORECEPTOR_OUTER_SEGMENT	Photoreceptor outer segment	Photoreceptor and retinal disease	82.0	2.0	1.3479	1.52069	0.86838	0.90284
+known	GOCC_PHOTORECEPTOR_CONNECTING_CILIUM	Connecting cilium	Photoreceptor and retinal disease	31.0	0.0	0.5431	0.0	0.86838	0.57316
+known	GOCC_CILIUM	Cilium	Photoreceptor and retinal disease	465.0	8.0	7.40035	1.08676	0.86838	0.78471
+known	HPO_RETINAL_DYSTROPHY_OR_PIGMENTARY_RETINOPATHY	Retinal dystrophy genes (HPO)	Photoreceptor and retinal disease	383.0	4.0	6.17418	0.63618	0.87564	0.57316
+known	REACTOME_TRANSLATION	Translation	Housekeeping	244.0	1.0	4.06861	0.23721	0.94834	0.57316
+known	GOCC_RIBONUCLEOPROTEIN_COMPLEX	Ribonucleoprotein complex	Housekeeping	555.0	1.0	9.20411	0.09887	0.9977	0.57316
+known	GOCC_MITOCHONDRION	Mitochondrion	Housekeeping	1317.0	13.0	20.7307	0.59386	0.96967	0.57316

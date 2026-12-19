@@ -1,0 +1,9 @@
+# PacBio tools: Iso-Seq collapse, Pigeon, pbmm2 (Iso-Seq/Pigeon input), pbindex.
+name: isoseq-analysis
+channels: [conda-forge, bioconda]
+dependencies:
+  - isoseq=4.3.0
+  - pbpigeon=1.4.0
+  - pbmm2
+  - pbbam
+  - samtools

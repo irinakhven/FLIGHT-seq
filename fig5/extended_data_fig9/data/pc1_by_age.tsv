@@ -1,0 +1,78 @@
+library	PC1	kind	stage	age_weeks	study
+SRR548612	-1.1539	retina	retina		Farkas 2013
+SRR548613	2.379	retina	retina		Farkas 2013
+SRR548611	-1.3881	retina	retina		Farkas 2013
+SRR5225761	2.8523	retina	retina		Li 2014
+SRR5225777	2.7119	retina	retina		Li 2014
+SRR5225779	3.3687	retina	retina		Li 2014
+SRR5225781	2.7336	retina	retina		Li 2014
+SRR5225783	3.5812	retina	retina		Li 2014
+SRR5225785	2.9943	retina	retina		Li 2014
+SRR5225787	2.9591	retina	retina		Li 2014
+SRR5225763	3.4808	retina	retina		Li 2014
+SRR5225765	2.5576	retina	retina		Li 2014
+SRR5225767	3.4795	retina	retina		Li 2014
+SRR5225769	2.9607	retina	retina		Li 2014
+SRR5225771	3.8609	retina	retina		Li 2014
+SRR5225773	2.5474	retina	retina		Li 2014
+SRR5225775	3.4099	retina	retina		Li 2014
+SRR5225789	2.527	retina	retina		Li 2014
+SRR5225791	3.4703	retina	retina		Li 2014
+SRR10156208	2.6593	retina	retina		Schumacker 2020
+SRR10156209	2.5349	retina	retina		Schumacker 2020
+SRR10156210	2.8488	retina	retina		Schumacker 2020
+SRR10156211	3.081	retina	retina		Schumacker 2020
+SRR10156212	2.9644	retina	retina		Schumacker 2020
+SRR10156213	3.7045	retina	retina		Schumacker 2020
+SRR10156221	3.0254	retina	retina		Schumacker 2020
+SRR10156228	4.1172	retina	retina		Schumacker 2020
+SRR10156229	3.3854	retina	retina		Schumacker 2020
+SRR10156230	3.5695	retina	retina		Schumacker 2020
+SRR10156231	4.0177	retina	retina		Schumacker 2020
+SRR10156232	3.0071	retina	retina		Schumacker 2020
+SRR10156233	4.11	retina	retina		Schumacker 2020
+SRR10156234	4.3011	retina	retina		Schumacker 2020
+SRR10156235	4.1166	retina	retina		Schumacker 2020
+SRR10156236	4.6383	retina	retina		Schumacker 2020
+SRR10156237	4.2655	retina	retina		Schumacker 2020
+SRR10156238	4.5103	retina	retina		Schumacker 2020
+SRR10156240	4.2514	retina	retina		Schumacker 2020
+SRR10156241	3.124	retina	retina		Schumacker 2020
+SRR10156239	4.5781	retina	retina		Schumacker 2020
+SRR10156242	2.6746	retina	retina		Schumacker 2020
+SRR10156243	3.7452	retina	retina		Schumacker 2020
+SRR10156244	2.6516	retina	retina		Schumacker 2020
+BD117c	-7.1444	organoid	intermediate	31.0	
+BD132	-6.2562	organoid	adult	38.0	
+BD14	-9.277	organoid	intermediate	27.0	
+BD154	-7.348	organoid	intermediate	32.0	
+BD166b	-7.3267	organoid	intermediate	28.0	
+BD174a	-7.3871	organoid	early	20.0	
+BD176c	-7.8789	organoid	adult	38.0	
+BD178b	-7.3834	organoid	adult	38.0	
+BD180c	-7.2935	organoid	early	20.0	
+BD201c	-7.638	organoid	early	21.0	
+BD206a	-6.6695	organoid	intermediate	28.0	
+BD207a	-6.3326	organoid	intermediate	28.0	
+BD208a	-6.051	organoid	intermediate	28.0	
+BD209c	-6.8733	organoid	adult	38.0	
+BD45_FS_ctrl	-9.1717	organoid	intermediate	29.0	
+BD46	-8.4185	organoid	intermediate	29.0	
+BD67	-8.4185	organoid	intermediate	26.0	
+BD70	-8.3457	organoid	intermediate	28.0	
+Riepe_s1	0.7486	isoseq	isoseq		Riepe 2024 Iso-Seq
+Riepe_s2	0.467	isoseq	isoseq		Riepe 2024 Iso-Seq
+Riepe_s3	0.5546	isoseq	isoseq		Riepe 2024 Iso-Seq
+SRR6158803	-1.4003	fetal	fetal	7.4286	Hoshino 2017 fetal retina
+SRR6158804	-0.6518	fetal	fetal	7.5714	Hoshino 2017 fetal retina
+SRR6158805	-0.4695	fetal	fetal	8.1429	Hoshino 2017 fetal retina
+SRR6158806	-0.3039	fetal	fetal	9.5714	Hoshino 2017 fetal retina
+SRR6158807	0.0821	fetal	fetal	11.4286	Hoshino 2017 fetal retina
+SRR6158808	0.1143	fetal	fetal	13.4286	Hoshino 2017 fetal retina
+SRR6158809	-0.0008	fetal	fetal	13.4286	Hoshino 2017 fetal retina
+SRR6158810	-0.2353	fetal	fetal	15.0	Hoshino 2017 fetal retina
+SRR6158811	-0.391	fetal	fetal	15.2857	Hoshino 2017 fetal retina
+SRR6158812	0.0166	fetal	fetal	16.4286	Hoshino 2017 fetal retina
+SRR6158813	0.0433	fetal	fetal	17.8571	Hoshino 2017 fetal retina
+SRR6158814	-0.0121	fetal	fetal	18.8571	Hoshino 2017 fetal retina
+SRR6158815	0.0662	fetal	fetal	19.4286	Hoshino 2017 fetal retina

@@ -1,0 +1,11 @@
+# Base for the two FlightCollapse environments (fc051, fc060); setup_envs.sh then
+# pip-installs the pinned FlightCollapse release into each.
+name: fc
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.13
+  - pip
+  - pysam
+  - numpy
+  - pandas
+  - matplotlib

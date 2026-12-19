@@ -1,0 +1,6 @@
+cls	key_junctions	isoseq_covered	isoseq_used	fetal_covered	fetal_used	fetal_low	fetal_absent	fetal_organoid_like
+retina_supported	2267	1437	457	1619	692	620	307	304
+partly_supported	133	70	29	76	50	17	9	24
+reduced	942	574	77	641	122	258	261	56
+organoid_biased	733	533	60	603	46	117	440	24
+early_only	263	194	9	197	24	54	119	17

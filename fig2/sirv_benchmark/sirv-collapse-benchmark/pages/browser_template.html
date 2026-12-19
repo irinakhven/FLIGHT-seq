@@ -1,0 +1,585 @@
+<title>SIRV Read Browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: instrument panel — SIRV index on the left, stacked genome tracks on the right, per-SIRV caller ledger underneath. */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --surface-2:#eef1f3; --ink:#14191e; --ink-2:#47525c; --muted:#7c8791;
+  --grid:#e3e8ec; --line:#c9d1d8; --accent:#0e6e78; --accent-ink:#ffffff; --accent-wash:rgba(14,110,120,.10);
+  --k0:#18865b; --k1:#d08414; --k2:#7564b0; --k3:#c43c4b; --k4:#6b7a8a;
+  --read:#a4adb6; --plus:#d79a9a; --minus:#93abd6; --clip:#d16fae;
+  --bA:#169a3a; --bC:#2462c8; --bG:#c97710; --bT:#cf3434; --ins:#7b2fd1; --del:#14191e;
+  --cov:#9fb3c2; --cov-line:#5d7f97; --guide:#0e6e78;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1316; --surface:#161b1f; --surface-2:#1d2328; --ink:#e9eef2; --ink-2:#b2bcc5; --muted:#7f8a94;
+  --grid:#232a30; --line:#323b43; --accent:#3fb3bd; --accent-ink:#071114; --accent-wash:rgba(63,179,189,.14);
+  --k0:#3db27e; --k1:#e8a23e; --k2:#9d8fe3; --k3:#e5636f; --k4:#8e9cab;
+  --read:#59636d; --plus:#a26c6c; --minus:#5e78a6; --clip:#b75f98;
+  --bA:#3cc463; --bC:#5b93ee; --bG:#eb9a35; --bT:#f0605f; --ins:#b47cff; --del:#e9eef2;
+  --cov:#3c5466; --cov-line:#7aa0bb; --guide:#3fb3bd; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1316; --surface:#161b1f; --surface-2:#1d2328; --ink:#e9eef2; --ink-2:#b2bcc5; --muted:#7f8a94;
+  --grid:#232a30; --line:#323b43; --accent:#3fb3bd; --accent-ink:#071114; --accent-wash:rgba(63,179,189,.14);
+  --k0:#3db27e; --k1:#e8a23e; --k2:#9d8fe3; --k3:#e5636f; --k4:#8e9cab;
+  --read:#59636d; --plus:#a26c6c; --minus:#5e78a6; --clip:#b75f98;
+  --bA:#3cc463; --bC:#5b93ee; --bG:#eb9a35; --bT:#f0605f; --ins:#b47cff; --del:#e9eef2;
+  --cov:#3c5466; --cov-line:#7aa0bb; --guide:#3fb3bd; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);margin:0}
+.wrap{padding-inline:16px;padding-block:14px 40px;max-width:1680px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;padding-block:6px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand h1{font-size:20px;letter-spacing:-.01em;margin:0;font-weight:700;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--ink-2);font-size:13px;max-width:70ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin-left:auto}
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl>span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 12.5px var(--sans);border:0;background:transparent;color:var(--ink-2);padding:6px 11px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{color:var(--muted);cursor:not-allowed;opacity:.65}
+.seg button:focus-visible,.chip:focus-visible,.sirv:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nwrap{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 10px}
+.nwrap input[type=range]{width:150px;accent-color:var(--accent)}
+.nwrap output{font:600 12.5px var(--mono);min-width:64px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.index{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:860px){aside.index{position:static;max-height:none;display:block}}
+.grp{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 8px 4px}
+.sirv{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit}
+.sirv:hover{background:var(--surface-2)}
+.sirv[aria-current="true"]{background:var(--accent-wash);box-shadow:inset 2px 0 0 var(--accent)}
+.sirv .nm{font:600 12.5px var(--mono)}
+.sirv .rc{font:11px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.sirv .rec{font:11px var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.sirv .mini{grid-column:1/-1;display:flex;height:4px;border-radius:2px;overflow:hidden;gap:1px;background:var(--surface)}
+.sirv .mini i{display:block;height:100%}
+@media (max-width:860px){.sirvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px}}
+main{min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.locus{font:600 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.locus small{font-weight:400;color:var(--muted)}
+.btn{font:500 12.5px var(--sans);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:4px 9px;cursor:pointer;min-width:30px}
+.btn:hover{background:var(--surface-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips .lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--sans);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.chip[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--ink-2)}
+.sp{flex:1}
+.viewer{position:relative;user-select:none;-webkit-user-select:none}
+.viewer canvas{display:block;width:100%;touch-action:pan-y}
+#hdr{cursor:grab}
+.body{max-height:min(46vh,560px);overflow-y:auto;overflow-x:hidden;border-top:1px solid var(--line)}
+.body.reads{max-height:min(56vh,720px);border-top:2px solid var(--line)}
+#bdy,#rds{cursor:grab}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 10px;font:12px/1.45 var(--sans);max-width:340px}
+.tip b{font-weight:600}
+.tip .m{font-family:var(--mono);font-size:11.5px}
+.tip .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin-top:4px}
+.tip .kv span:nth-child(odd){color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.hint{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-size:13px;margin:0;font-weight:600;letter-spacing:.01em}
+.ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ph .hint{margin-left:auto}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);background:var(--surface)}
+td{border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+td.cl{font-weight:600}
+tr.fc td.cl{color:var(--accent)}
+.pill{display:inline-block;min-width:22px;padding:1px 6px;border-radius:4px;font:600 11.5px var(--mono);text-align:center}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.dots i{width:7px;height:7px;border-radius:2px;display:inline-block;background:var(--grid);border:1px solid var(--line)}
+.dots i.on{background:var(--k0);border-color:var(--k0)}
+.dots i.ch{background:transparent;border-color:var(--k1);box-shadow:inset 0 0 0 2px var(--k1)}
+.detail{padding:12px;font-size:12.5px;min-height:120px}
+.detail .kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px}
+.detail .kv span:nth-child(odd){color:var(--muted)}
+.detail .m{font-family:var(--mono);font-size:12px;word-break:break-all}
+.readstats{display:flex;flex-wrap:wrap;gap:14px 22px;padding:12px}
+.readstats div{display:flex;flex-direction:column;gap:2px}
+.readstats b{font:600 18px var(--mono);font-variant-numeric:tabular-nums}
+.readstats span{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.stack{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px;margin:0 12px 12px}
+.stack i{display:block;height:100%}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.note{font-size:12px;color:var(--ink-2);padding:8px 12px;background:var(--surface-2);border-radius:0 0 10px 10px}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <h1>SIRV Read Browser</h1>
+    <p>SIRV Set 4 spike-ins in BD144 HEK libraries. Each SIRV shows minimap2 reads (untrimmed, 3′ barcode/UMI clip visible), the truth models, and every caller's models. Models are coloured by how they match truth: exact = splice chain ±5 bp and both ends ±50 bp.</p>
+  </div>
+  <div class="controls">
+    <div class="ctl"><span>Sample</span><div class="seg" id="sampleSeg"></div></div>
+    <div class="ctl"><span>Annotation</span><div class="seg" id="armSeg">
+      <button type="button" data-arm="reference_supplied" aria-pressed="true">SIRV GTF supplied</button>
+      <button type="button" data-arm="annotation_free" aria-pressed="false">No annotation</button></div></div>
+    <div class="ctl"><span>FlightCollapse 3′ tolerance N</span>
+      <div class="nwrap"><input type="range" id="nSlider" min="0" max="8" step="1" value="3" aria-label="Post-hoc 3 prime tolerance"><output id="nOut">200 bp</output></div></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="index" aria-label="SIRV list">
+    <div id="sirvList" class="sirvlist"></div>
+  </aside>
+  <main>
+    <section class="panel">
+      <div class="bar">
+        <span class="locus" id="locus">—</span>
+        <button class="btn" id="zOut" type="button" aria-label="Zoom out">−</button>
+        <button class="btn" id="zIn" type="button" aria-label="Zoom in">+</button>
+        <button class="btn" id="zReset" type="button">Full locus</button>
+        <span class="hint">Drag to pan · drag the ruler to select a region · double-click or Shift+scroll to zoom · click a feature to pin its boundaries · ↑↓ to step through SIRVs</span>
+        <span class="sp"></span>
+        <div class="seg" id="readMode">
+          <button type="button" data-v="fid" aria-pressed="true">Reads by fidelity</button>
+          <button type="button" data-v="strand" aria-pressed="false">by strand</button>
+          <button type="button" data-v="grey" aria-pressed="false">plain</button></div>
+        <div class="seg" id="optSeg">
+          <button type="button" data-o="clip" aria-pressed="true">Soft clips</button>
+          <button type="button" data-o="mm" aria-pressed="true">Mismatches</button>
+          <button type="button" data-o="squish" aria-pressed="false">Squish</button></div>
+      </div>
+      <div class="bar" style="padding-block:8px">
+        <div class="chips" id="callerChips"><span class="lbl">Tracks</span></div>
+      </div>
+      <div class="bar" style="padding-block:8px">
+        <div class="chips" id="readChips"><span class="lbl">Reads</span></div>
+        <span class="sp"></span><span class="hint" id="shownNote"></span>
+      </div>
+      <div class="viewer" id="viewer">
+        <canvas id="hdr" height="10"></canvas>
+        <div class="body" id="bodyScroll"><canvas id="bdy" height="10"></canvas></div>
+        <div class="body reads" id="readScroll"><canvas id="rds" height="10"></canvas></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <div class="two">
+      <section class="panel">
+        <div class="ph"><h2 id="ledgerTitle">Callers on this SIRV</h2><span class="hint">Truth-model dots: filled = exact model, ringed = right splice chain but ends off</span></div>
+        <div class="tblw"><table id="ledger"></table></div>
+      </section>
+      <section class="panel">
+        <div class="ph"><h2>Reads on this SIRV</h2><span class="hint" id="rsHint"></span></div>
+        <div class="readstats" id="readStats"></div>
+        <div class="stack" id="readStack"></div>
+        <div class="ph" style="border-top:1px solid var(--line)"><h2>Pinned feature</h2><span class="hint">Click any model, truth or read</span></div>
+        <div class="detail" id="detail"><span class="hint">Nothing pinned yet.</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+/*__DATA__*/
+
+<script>
+(() => {
+"use strict";
+const SAMPLES = /*__SAMPLES__*/;
+const NS = [0,50,100,200,300,500,750,1000,2000];
+const KN = ["Exact model","Right chain, ends off","Fragment of a truth chain","Novel junction","Other / unannotated combination"];
+const RCAT = ["Exact (±50 bp)","End-shifted","Compatible partial","Structural discordance"];
+const CALLERS = {
+  reference_supplied: [
+    ["FC060","FlightCollapse 0.6.0"],["FC_N","FlightCollapse 0.5.1 + post-hoc"],["FC_native30","FlightCollapse 0.5.1 native 30 bp"],["Bambu","Bambu"],["IsoQuant","IsoQuant"],["FLAIR","FLAIR"],
+    ["FLAMES","FLAMES"],["Isosceles_min1","Isosceles min1"],["Isosceles_min50","Isosceles min50"],["IsoSeq_Pigeon","Iso-Seq + Pigeon"]],
+  annotation_free: [
+    ["FC060","FlightCollapse 0.6.0"],["FC_N","FlightCollapse 0.5.1 + post-hoc"],["FC_native30","FlightCollapse 0.5.1 native 30 bp"],["Bambu","Bambu"],["IsoQuant","IsoQuant"],["FLAIR","FLAIR"],
+    ["IsoSeq_collapse","Iso-Seq collapse"],["FLAMES_nullGTF","FLAMES"],["Isosceles_min1_nullGTF","Isosceles min1"],["Isosceles_min50_nullGTF","Isosceles min50"],["IsoSeq_Pigeon_nullGTF","Iso-Seq + Pigeon"]]
+};
+const NULLWHY = {FLAMES_nullGTF:"exits with an error without an annotation (no transcript assembly)", Isosceles_min1_nullGTF:"exits with an error without an annotation (cannot prepare introns)",
+  Isosceles_min50_nullGTF:"exits with an error without an annotation (cannot prepare introns)", IsoSeq_Pigeon_nullGTF:"skips every SIRV contig without an annotation, 0 classified"};
+const NULL_NOTE = "FLAMES, Isosceles and Pigeon need an annotation: with a null GTF, FLAMES and Isosceles exit with an error and Pigeon skips every SIRV contig, so their tracks are empty.";
+
+const S = {sample:null, arm:"reference_supplied", ni:3, contig:0, vs:0, ve:1, readMode:"fid", clip:true, mm:true, squish:false,
+  callersOff:new Set(), readsOff:new Set(), pin:null, data:{}};
+try { const saved = JSON.parse(localStorage.getItem("sirvb") || "{}"); if (saved.arm) S.arm = saved.arm; if (Number.isInteger(saved.ni)) S.ni = saved.ni; } catch(e) {}
+const save = () => { try { localStorage.setItem("sirvb", JSON.stringify({arm:S.arm, ni:S.ni})); } catch(e) {} };
+
+const $ = id => document.getElementById(id);
+const hdr = $("hdr"), bdy = $("bdy"), rds = $("rds"), tip = $("tip"), bodyScroll = $("bodyScroll");
+let T = {};
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue(n).trim();
+  T = {bg:g("--surface"), s2:g("--surface-2"), ink:g("--ink"), ink2:g("--ink-2"), muted:g("--muted"), grid:g("--grid"), line:g("--line"),
+    accent:g("--accent"), k:[g("--k0"),g("--k1"),g("--k2"),g("--k3"),g("--k4")], read:g("--read"), plus:g("--plus"), minus:g("--minus"), clip:g("--clip"),
+    base:{A:g("--bA"),C:g("--bC"),G:g("--bG"),T:g("--bT"),N:g("--muted")}, ins:g("--ins"), del:g("--del"), cov:g("--cov"), covl:g("--cov-line"), guide:g("--guide"),
+    mono:g("--mono"), sans:g("--sans")};
+}
+
+async function decode(b64){
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const ds = new DecompressionStream("gzip");
+  const text = await new Response(new Blob([bin]).stream().pipeThrough(ds)).text();
+  return JSON.parse(text);
+}
+
+/* ---------- helpers ---------- */
+const fmt = n => n.toLocaleString("en-US");
+const labelW = () => Math.min(150, Math.max(92, hdr.clientWidth * 0.11));
+const PADR = 10;
+function xOf(g, W){ const L = labelW(); return L + (g - S.vs) / (S.ve - S.vs) * (W - L - PADR); }
+function gOf(x, W){ const L = labelW(); return S.vs + (x - L) / (W - L - PADR) * (S.ve - S.vs); }
+function niceStep(span, px){ const raw = span / Math.max(1, px / 90); const p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1,2,5,10]) if (m*p >= raw) return m*p; return 10*p; }
+const contig = () => S.data[S.sample].contigs[S.contig];
+const nLabel = () => "FC_N" + NS[S.ni];
+function modelsFor(key){
+  const m = contig().models[S.arm];
+  if (!m) return null;
+  if (key === "FC_N") return m[nLabel()];
+  if (key === "FC060") return m["FC060_N" + NS[S.ni]];
+  return m[key];
+}
+function callerName(key, name){ return key === "FC_N" ? `FlightCollapse 0.5.1 + post-hoc N=${NS[S.ni]}` : key === "FC060" ? `FlightCollapse 0.6.0 · N=${NS[S.ni]} + fragment filter` : name; }
+
+/* packing */
+function pack(items, W, gapPx){
+  const rowsEnd = []; const out = [];
+  for (const it of items){
+    const x0 = xOf(it.s, W), x1 = Math.max(x0 + 1, xOf(it.e, W));
+    let r = 0; while (r < rowsEnd.length && rowsEnd[r] > x0 - gapPx) r++;
+    rowsEnd[r] = x1; out.push([it, r, x0, x1]);
+  }
+  return {rows: rowsEnd.length, placed: out};
+}
+
+/* ---------- drawing ---------- */
+let hits = {hdr:[], bdy:[], rds:[]};
+function setupCanvas(cv, h){
+  const dpr = window.devicePixelRatio || 1; const W = cv.clientWidth;
+  cv.style.height = h + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,h); return [ctx, W];
+}
+function drawLabel(ctx, text, y, h, opts={}){
+  ctx.fillStyle = opts.color || T.ink2; ctx.font = `${opts.weight||500} 11px ${T.sans}`; ctx.textBaseline = "middle";
+  const L = labelW() - 8; let t = text; while (ctx.measureText(t).width > L && t.length > 3) t = t.slice(0, -2) + "…";
+  ctx.fillText(t, 6, y + h/2);
+}
+function drawModel(ctx, ex, st, y, h, color, W, alpha=1){
+  const xs = ex.map(([s,e]) => [xOf(s,W), Math.max(xOf(s,W)+1, xOf(e,W))]);
+  const x0 = xs[0][0], x1 = xs[xs.length-1][1];
+  ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x0, y + h/2 + .5); ctx.lineTo(x1, y + h/2 + .5); ctx.stroke();
+  if (h >= 8){ // strand chevrons on introns
+    for (let i = 0; i < xs.length - 1; i++){ const a = xs[i][1], b = xs[i+1][0]; if (b - a < 16) continue;
+      for (let x = a + 8; x < b - 4; x += 22){ ctx.beginPath(); const d = st === "-" ? -2.5 : 2.5; ctx.moveTo(x - d, y + h/2 - 2.5); ctx.lineTo(x + d, y + h/2 + .5); ctx.lineTo(x - d, y + h/2 + 3.5); ctx.stroke(); } }
+  }
+  ctx.fillStyle = color; for (const [a,b] of xs) ctx.fillRect(a, y, b - a, h);
+  ctx.globalAlpha = 1; return [x0, x1];
+}
+
+function drawHeader(){
+  const c = contig(); const RUL = 30, COV = 64, JN = 46; const TRH = 9, TRG = 3;
+  const truthRows = c.truth.length; const H = RUL + COV + JN + 32 + truthRows * (TRH + TRG) + 8;
+  const [ctx, W] = setupCanvas(hdr, H); hits.hdr = []; const L = labelW();
+  ctx.fillStyle = T.bg; ctx.fillRect(0,0,W,H);
+  // ruler
+  const step = niceStep(S.ve - S.vs, W - L);
+  ctx.font = `10.5px ${T.mono}`; ctx.fillStyle = T.muted; ctx.strokeStyle = T.line; ctx.textBaseline = "alphabetic";
+  ctx.beginPath(); ctx.moveTo(L, RUL - 6.5); ctx.lineTo(W - PADR, RUL - 6.5); ctx.stroke();
+  for (let g = Math.ceil(S.vs / step) * step; g <= S.ve; g += step){ const x = Math.round(xOf(g, W)) + .5;
+    ctx.beginPath(); ctx.moveTo(x, RUL - 11); ctx.lineTo(x, RUL - 6); ctx.stroke(); const t = fmt(g); ctx.fillText(t, x - ctx.measureText(t).width/2, RUL - 14); }
+  drawLabel(ctx, c.id, 0, RUL - 8, {weight:700, color:T.ink});
+  hits.hdr.push({x0:L, x1:W, y0:0, y1:RUL, t:"ruler"});
+  // coverage
+  const y0 = RUL; const bw = c.binw; const maxc = Math.max(1, ...c.cov);
+  ctx.fillStyle = T.cov; ctx.strokeStyle = T.covl;
+  const i0 = Math.max(0, Math.floor((S.vs - c.lo)/bw)), i1 = Math.min(c.cov.length, Math.ceil((S.ve - c.lo)/bw) + 1);
+  ctx.beginPath(); ctx.moveTo(xOf(c.lo + i0*bw, W), y0 + COV);
+  for (let i = i0; i < i1; i++){ const yy = y0 + COV - (c.cov[i]/maxc) * (COV - 6); ctx.lineTo(xOf(c.lo + i*bw, W), yy); ctx.lineTo(xOf(c.lo + (i+1)*bw, W), yy); }
+  ctx.lineTo(xOf(c.lo + i1*bw, W), y0 + COV); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = T.grid; ctx.beginPath(); ctx.moveTo(L, y0 + COV + .5); ctx.lineTo(W - PADR, y0 + COV + .5); ctx.stroke();
+  drawLabel(ctx, "Coverage", y0, COV); ctx.font = `10px ${T.mono}`; ctx.fillStyle = T.muted; ctx.fillText(`max ${fmt(Math.round(maxc))}`, 6, y0 + COV/2 + 13);
+  hits.hdr.push({x0:L, x1:W, y0:y0, y1:y0+COV, t:"cov"});
+  // junction arcs (sashimi)
+  const yj = y0 + COV + 4; const maxj = Math.max(1, ...c.junc.map(j => j[2]));
+  drawLabel(ctx, "Junctions", yj, JN);
+  for (const j of [...c.junc].sort((a,b) => a[2]-b[2])){ const [s,e,k,ann] = j; if (e < S.vs || s > S.ve) continue;
+    const xa = xOf(s, W), xb = xOf(e, W); const hgt = 6 + (JN - 10) * Math.log1p(k) / Math.log1p(maxj);
+    ctx.strokeStyle = ann ? T.covl : T.k[3]; ctx.lineWidth = Math.max(.8, 3.2 * Math.log1p(k) / Math.log1p(maxj)); ctx.globalAlpha = ann ? .75 : .9;
+    ctx.beginPath(); ctx.moveTo(xa, yj + 2); ctx.bezierCurveTo(xa, yj + 2 + hgt*1.3, xb, yj + 2 + hgt*1.3, xb, yj + 2); ctx.stroke(); ctx.globalAlpha = 1;
+    hits.hdr.push({x0:Math.min(xa,xb), x1:Math.max(xa,xb), y0:yj, y1:yj + 2 + hgt, t:"junc", d:j, w:Math.abs(xb-xa)});
+  }
+  ctx.lineWidth = 1;
+  // truth
+  let y = yj + JN + 12; ctx.fillStyle = T.s2; ctx.fillRect(0, y - 4, W, 16); ctx.font = `600 11.5px ${T.sans}`; ctx.fillStyle = T.ink; ctx.textBaseline = "middle";
+  ctx.fillText(`Truth · ${c.truth.length} SIRV Set 4 models`, 6, y + 4); y += 16;
+  for (const t of c.truth){
+    const [a,b] = drawModel(ctx, t.ex, t.st, y, TRH, T.ink, W);
+    ctx.font = `10.5px ${T.mono}`; ctx.fillStyle = T.ink2; ctx.textBaseline = "middle"; ctx.fillText(t.id, 10, y + TRH/2);
+    hits.hdr.push({x0:a, x1:Math.max(b, a+3), y0:y, y1:y+TRH, t:"truth", d:t});
+    y += TRH + TRG;
+  }
+  drawGuides(ctx, W, RUL, H);
+}
+
+function drawGuides(ctx, W, top, H){
+  if (!S.pin || !S.pin.ex) return; ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle = T.guide; ctx.lineWidth = 1;
+  const ex = S.pin.ex; const bounds = new Set(); ex.forEach(([s,e]) => { bounds.add(s); bounds.add(e); });
+  for (const g of bounds){ if (g < S.vs || g > S.ve) continue; const x = Math.round(xOf(g, W)) + .5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, H); ctx.stroke(); }
+  ctx.restore();
+}
+
+function readColor(r){
+  if (S.readMode === "fid") return r.c >= 0 ? T.k[r.c === 3 ? 3 : r.c] : T.read;
+  if (S.readMode === "strand") return r.st === "-" ? T.minus : T.plus;
+  return T.read;
+}
+
+function drawBody(){
+  const c = contig(); const W = bdy.clientWidth; const L = labelW();
+  const mh = S.squish ? 4 : 7, mg = S.squish ? 1 : 2;
+  // layout pass
+  const blocks = [];
+  for (const [key, name] of CALLERS[S.arm]){
+    if (S.callersOff.has(key)) continue;
+    const ms = modelsFor(key);
+    if (ms === null || ms === undefined){ blocks.push({key, name, missing:true, h:22}); continue; }
+    if (NULLWHY[key] && ms.length === 0){ blocks.push({key, name, nulltrack:true, h:22}); continue; }
+    const vis = ms.map(m => ({s:m.ex[0][0], e:m.ex[m.ex.length-1][1], m})).filter(o => o.e >= S.vs && o.s <= S.ve);
+    const p = pack(vis, W, 3); const big = p.rows > 24; const h0 = big ? 3 : mh, g0 = big ? 1 : mg;
+    blocks.push({key, name, p, h0, g0, n:ms.length, h: 20 + Math.max(1, p.rows) * (h0 + g0) + 8});
+  }
+  const H = blocks.reduce((a,b) => a + b.h, 0) + 6;
+  const [ctx] = setupCanvas(bdy, H); hits.bdy = [];
+  ctx.fillStyle = T.bg; ctx.fillRect(0,0,W,H);
+  let y = 4;
+  for (const b of blocks){
+    ctx.fillStyle = T.s2; ctx.fillRect(0, y, W, 18);
+    ctx.font = `600 11.5px ${T.sans}`; ctx.fillStyle = b.key.startsWith("FC") ? T.accent : T.ink; ctx.textBaseline = "middle";
+    const title = callerName(b.key, b.name); ctx.fillText(title, 6, y + 9);
+    if (b.nulltrack){ const tw = ctx.measureText(title).width; ctx.font = `11px ${T.sans}`; ctx.fillStyle = T.muted;
+      ctx.fillText(`0 models · ${NULLWHY[b.key]}`, 14 + tw, y + 9); y += b.h - 20 + 2; continue; }
+    if (!b.missing){ const tw = ctx.measureText(title).width; ctx.font = `11px ${T.mono}`; ctx.fillStyle = T.muted;
+      const ms = modelsFor(b.key); const ex = ms.filter(m => m.k === 0).length;
+      ctx.fillText(`${ms.length} models · ${ex} exact`, 14 + tw, y + 9); }
+    else { ctx.font = `11px ${T.sans}`; ctx.fillStyle = T.muted; ctx.fillText("not available for this sample", 14 + ctx.measureText(title).width + 60, y + 9); }
+    y += 20;
+    if (!b.missing){
+      for (const [o, r, x0, x1] of b.p.placed){ const yy = y + r * (b.h0 + b.g0); const m = o.m;
+        const pinned = S.pin && S.pin.kind === "model" && S.pin.d === m;
+        drawModel(ctx, m.ex, m.st, yy, b.h0, T.k[m.k], W, pinned || !S.pin ? 1 : .85);
+        if (pinned){ ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 1.5, yy - 1.5, x1 - x0 + 3, b.h0 + 3); ctx.lineWidth = 1; }
+        hits.bdy.push({x0, x1:Math.max(x1, x0 + 3), y0:yy - 1, y1:yy + b.h0 + 1, t:"model", d:m, caller:callerName(b.key, b.name)});
+      }
+      if (!b.p.placed.length){ ctx.font = `11px ${T.sans}`; ctx.fillStyle = T.muted; ctx.fillText("no models in view", L, y + 6); }
+    }
+    y += b.h - 20;
+  }
+  drawGuides(ctx, W, 0, H);
+  drawReads();
+}
+function drawReads(){
+  const c = contig(); const W = rds.clientWidth; const L = labelW();
+  const rh = S.squish ? 3 : 6, rg = S.squish ? 1 : 2;
+  const reads = c.reads.filter(r => !S.readsOff.has(r.c));
+  const visR = reads.map(r => ({s:r.s - (S.clip ? r.cl : 0), e:r.e + (S.clip ? r.cr : 0), r})).filter(o => o.e >= S.vs && o.s <= S.ve);
+  const rp = pack(visR, W, 2);
+  const H = 22 + rp.rows * (rh + rg) + 12;
+  const [ctx] = setupCanvas(rds, H); hits.rds = [];
+  ctx.fillStyle = T.bg; ctx.fillRect(0,0,W,H);
+  let y = 0;
+  ctx.fillStyle = T.s2; ctx.fillRect(0, y, W, 18); ctx.font = `600 11.5px ${T.sans}`; ctx.fillStyle = T.ink; ctx.textBaseline = "middle";
+  ctx.fillText("Reads", 6, y + 9); ctx.font = `11px ${T.mono}`; ctx.fillStyle = T.muted;
+  ctx.fillText(`${fmt(reads.length)} of ${fmt(c.shown)} sampled · ${fmt(c.nreads)} on contig`, 60, y + 9);
+  y += 22;
+  const bpPx = (W - L - PADR) / (S.ve - S.vs);
+  for (const [o, row, x0, x1] of rp.placed){ const r = o.r; const yy = y + row * (rh + rg); const col = readColor(r);
+    if (S.clip && (r.cl || r.cr)){ ctx.fillStyle = T.clip; ctx.globalAlpha = .55;
+      if (r.cl) ctx.fillRect(xOf(r.s - r.cl, W), yy + 1, xOf(r.s, W) - xOf(r.s - r.cl, W), rh - 2);
+      if (r.cr) ctx.fillRect(xOf(r.e, W), yy + 1, xOf(r.e + r.cr, W) - xOf(r.e, W), rh - 2); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xOf(r.s, W), yy + rh/2 + .5); ctx.lineTo(xOf(r.e, W), yy + rh/2 + .5); ctx.stroke();
+    ctx.fillStyle = col; for (const [a, b2] of r.bl){ const xa = xOf(a, W); ctx.fillRect(xa, yy, Math.max(1, xOf(b2, W) - xa), rh); }
+    if (bpPx > .08){ for (const [p, n] of r.de){ if (n < 2 && bpPx < .6) continue; const xa = xOf(p, W); ctx.fillStyle = T.bg; ctx.fillRect(xa, yy, Math.max(1, n*bpPx), rh); ctx.fillStyle = T.del; ctx.fillRect(xa, yy + rh/2, Math.max(1, n*bpPx), 1); } }
+    if (S.mm && bpPx > .05){ for (const [p, b2] of r.mm){ ctx.fillStyle = T.base[b2] || T.muted; ctx.fillRect(xOf(p, W), yy, Math.max(1, bpPx), rh); } }
+    if (bpPx > .05){ ctx.fillStyle = T.ins; for (const [p, n] of r.in){ if (n < 2 && bpPx < .5) continue; ctx.fillRect(xOf(p, W) - .5, yy - .5, 1.5, rh + 1); } }
+    const pinned = S.pin && S.pin.kind === "read" && S.pin.d === r;
+    if (pinned){ ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 1.5, yy - 1.5, x1 - x0 + 3, rh + 3); ctx.lineWidth = 1; }
+    hits.rds.push({x0, x1:Math.max(x1, x0 + 2), y0:yy - .5, y1:yy + rh + .5, t:"read", d:r});
+  }
+  if (!rp.placed.length){ ctx.font = `11px ${T.sans}`; ctx.fillStyle = T.muted; ctx.fillText("no reads in view for the selected categories", L, y + 6); }
+  drawGuides(ctx, W, 0, H);
+}
+
+function draw(){ if (!S.sample || !S.data[S.sample]) return; readTokens(); drawHeader(); drawBody(); updateLocus(); }
+function updateLocus(){ const c = contig(); $("locus").innerHTML = `${c.id}:${fmt(Math.round(S.vs)+1)}–${fmt(Math.round(S.ve))} <small>${fmt(Math.round(S.ve - S.vs))} bp</small>`; }
+
+/* ---------- side panels ---------- */
+function renderList(){
+  const d = S.data[S.sample]; const el = $("sirvList"); el.innerHTML = "";
+  const add = (txt) => { const g = document.createElement("div"); g.className = "grp"; g.textContent = txt; el.appendChild(g); };
+  const fcKey = "FC060_N" + NS[S.ni];
+  d.contigs.forEach((c, i) => {
+    if (i === 0) add("Conventional · SIRV1–7");
+    if (!c.conv && d.contigs[i-1].conv) add("Long constructs");
+    const ms = (c.models[S.arm] || {})[fcKey] || []; const rec = new Set(ms.filter(m => m.k === 0).map(m => m.b)).size;
+    const b = document.createElement("button"); b.type = "button"; b.className = "sirv"; b.setAttribute("aria-current", i === S.contig ? "true" : "false");
+    const tot = Object.values(c.cat).reduce((a,v) => a+v, 0) || 1;
+    const seg = [0,1,2,3].map(k => `<i style="width:${(100*(c.cat[k]||0)/tot).toFixed(2)}%;background:var(--k${k})"></i>`).join("");
+    b.innerHTML = `<span class="nm">${c.id}</span><span class="rec" title="FlightCollapse 0.6.0 exact truth recovered">${rec}/${c.truth.length}</span><span class="rc">${fmt(c.nreads)}</span><span class="mini">${seg}</span>`;
+    b.title = `${c.id}: ${fmt(c.nreads)} reads; FlightCollapse 0.6.0 (N=${NS[S.ni]}) recovers ${rec} of ${c.truth.length} truth models exactly`;
+    b.addEventListener("click", () => selectContig(i));
+    el.appendChild(b);
+  });
+}
+function renderLedger(){
+  const c = contig(); const t = $("ledger"); const truthIds = c.truth.map(x => x.id);
+  $("ledgerTitle").textContent = `Callers on ${c.id} · ${S.arm === "reference_supplied" ? "SIRV GTF supplied" : "no annotation"}`;
+  let h = `<thead><tr><th>Caller</th><th>Models</th>${KN.map((k,i) => `<th title="${k}"><span class="pill" style="background:var(--k${i});color:var(--surface)">${["E","C","F","N","O"][i]}</span></th>`).join("")}<th>Precision</th><th>Truth models</th></tr></thead><tbody>`;
+  for (const [key, name] of CALLERS[S.arm]){
+    const ms = modelsFor(key);
+    if (!ms){ h += `<tr><td class="cl">${callerName(key,name)}</td><td colspan="8" style="text-align:left;color:var(--muted)">not available</td></tr>`; continue; }
+    if (NULLWHY[key] && ms.length === 0){ h += `<tr><td class="cl" style="color:var(--muted)">${name}</td><td>0</td><td colspan="7" style="text-align:left;color:var(--muted)">${NULLWHY[key]}</td></tr>`; continue; }
+    const cnt = [0,0,0,0,0]; ms.forEach(m => cnt[m.k]++);
+    const exact = new Set(ms.filter(m => m.k === 0).map(m => m.b)); const chain = new Set(ms.filter(m => m.k === 1).map(m => m.b));
+    const dots = truthIds.map(id => `<i class="${exact.has(id) ? "on" : chain.has(id) ? "ch" : ""}" title="${id}${exact.has(id) ? ": exact" : chain.has(id) ? ": chain only" : ": missed"}"></i>`).join("");
+    const prec = ms.length ? (100 * cnt[0] / ms.length).toFixed(0) + "%" : "—";
+    h += `<tr class="${key.startsWith("FC") ? "fc" : ""}"><td class="cl">${callerName(key,name)}</td><td>${ms.length}</td>${cnt.map(v => `<td>${v || "·"}</td>`).join("")}<td>${prec}</td><td><div class="dots">${dots}</div></td></tr>`;
+  }
+  h += `</tbody>`; t.innerHTML = h;
+  if (S.arm === "annotation_free") t.insertAdjacentHTML("beforeend", `<caption style="caption-side:bottom;text-align:left;padding:8px 10px;color:var(--muted);font-size:12px">${NULL_NOTE}</caption>`);
+}
+function renderReadStats(){
+  const c = contig(); const tot = Object.values(c.cat).reduce((a,v) => a+v, 0) || 1; const el = $("readStats");
+  el.innerHTML = `<div><b>${fmt(c.nreads)}</b><span>Primary reads</span></div>` + [0,1,2,3].map(k => `<div><b style="color:var(--k${k})">${(100*(c.cat[k]||0)/tot).toFixed(1)}%</b><span>${RCAT[k]}</span></div>`).join("");
+  $("readStack").innerHTML = [0,1,2,3].map(k => `<i style="width:${(100*(c.cat[k]||0)/tot).toFixed(2)}%;background:var(--k${k})" title="${RCAT[k]}: ${fmt(c.cat[k]||0)}"></i>`).join("");
+  $("rsHint").textContent = `${fmt(c.shown)} drawn, stratified so rare artifact classes stay visible`;
+  $("shownNote").textContent = `Read sample: ${fmt(c.shown)} of ${fmt(c.nreads)} (artifact classes over-sampled)`;
+}
+function renderLegend(){
+  const k = KN.map((t,i) => `<span><i style="background:var(--k${i})"></i>${t}</span>`).join("");
+  const extra = `<span><i style="background:var(--clip);opacity:.6"></i>Soft clip (3′ = barcode/UMI/polyA)</span><span><i style="background:var(--ins);width:3px"></i>Insertion</span><span><i style="background:var(--bA);width:4px"></i><i style="background:var(--bC);width:4px"></i><i style="background:var(--bG);width:4px"></i><i style="background:var(--bT);width:4px"></i>Mismatch A C G T</span><span><i style="background:var(--k3);height:2px"></i>Unannotated junction arc</span>`;
+  $("legend").innerHTML = `<span style="color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase">Models</span>${k}${extra}`;
+}
+function renderChips(){
+  const cc = $("callerChips"); cc.querySelectorAll(".chip").forEach(x => x.remove());
+  for (const [key, name] of CALLERS[S.arm]){ const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-pressed", S.callersOff.has(key) ? "false" : "true"); b.textContent = key === "FC_N" ? "FC 0.5.1 + post-hoc" : key === "FC060" ? "FlightCollapse 0.6.0" : key === "FC_native30" ? "FC 0.5.1 native" : name;
+    b.addEventListener("click", () => { S.callersOff.has(key) ? S.callersOff.delete(key) : S.callersOff.add(key); renderChips(); drawBody(); }); cc.appendChild(b); }
+  const rc = $("readChips"); rc.querySelectorAll(".chip").forEach(x => x.remove());
+  RCAT.forEach((name, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-pressed", S.readsOff.has(k) ? "false" : "true"); b.innerHTML = `<i style="background:var(--k${k})"></i>${name}`;
+    b.addEventListener("click", () => { S.readsOff.has(k) ? S.readsOff.delete(k) : S.readsOff.add(k); renderChips(); drawBody(); }); rc.appendChild(b); });
+}
+function renderDetail(){
+  const el = $("detail"); const p = S.pin; if (!p){ el.innerHTML = `<span class="hint">Nothing pinned yet.</span>`; return; }
+  el.innerHTML = describe(p, true);
+}
+function exonStr(ex){ return ex.map(([s,e]) => `${fmt(s+1)}–${fmt(e)}`).join(", "); }
+function describe(p, long){
+  if (p.kind === "model"){ const m = p.d;
+    const rows = [["Status", `<span style="color:var(--k${m.k});font-weight:600">${KN[m.k]}</span>`], ["Closest truth", m.b || "—"],
+      ["Δ5′ / Δ3′", m.d5 === null || m.d5 === undefined ? "—" : `${m.d5 > 0 ? "+" : ""}${m.d5} / ${m.d3 > 0 ? "+" : ""}${m.d3} bp`],
+      ["Exons", m.ex.length], ["Strand", m.st], ["Read support", m.n >= 0 ? fmt(m.n) : "not reported"]];
+    if (m.mem) rows.push(["Collapsed models", m.mem]);
+    if (long) rows.push(["Exon coordinates", `<span class="m">${exonStr(m.ex)}</span>`]);
+    return `<b>${p.caller}</b><div class="m" style="margin:2px 0 6px">${m.id}</div><div class="kv">${rows.map(([a,b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div>`; }
+  if (p.kind === "truth"){ const t = p.d; return `<b>Truth ${t.id}</b><div class="kv"><span>Exons</span><span>${t.ex.length}</span><span>Strand</span><span>${t.st}</span>${long ? `<span>Exon coordinates</span><span class="m">${exonStr(t.ex)}</span>` : ""}</div>`; }
+  if (p.kind === "read"){ const r = p.d; const cat = r.c >= 0 ? RCAT[r.c] : "unclassified";
+    const lclip = r.st === "-" ? "3′" : "5′", rclip = r.st === "-" ? "5′" : "3′";
+    return `<b>Read</b><div class="m" style="margin:2px 0 6px">${r.n}</div><div class="kv"><span>Fidelity</span><span style="color:var(--k${Math.max(0,r.c)});font-weight:600">${cat}</span><span>Best truth</span><span>${r.b || "—"}</span><span>Δ5′ / Δ3′</span><span>${r.d5 !== "" && r.d5 !== undefined ? r.d5 + " / " + r.d3 + " bp" : "—"}</span><span>Read length</span><span>${fmt(r.q)} nt</span><span>Aligned span</span><span>${fmt(r.s+1)}–${fmt(r.e)} (${r.st})</span><span>Soft clip ${lclip} / ${rclip}</span><span>${r.cl} / ${r.cr} nt</span><span>Introns</span><span>${r.bl.length - 1}</span><span>Indels ≥1 nt</span><span>${r.de.length} del · ${r.in.length} ins</span><span>Mismatches</span><span>${r.mm.length}</span></div>`; }
+  if (p.kind === "junc"){ const [s,e,k,ann,st] = p.d; return `<b>${ann ? "Annotated" : "Unannotated"} junction</b><div class="kv"><span>Intron</span><span class="m">${fmt(s+1)}–${fmt(e)} (${st})</span><span>Length</span><span>${fmt(e-s)} bp</span><span>Reads</span><span>${fmt(k)}</span></div>`; }
+  return "";
+}
+
+/* ---------- interaction ---------- */
+function selectContig(i){ S.contig = i; const c = contig(); S.vs = c.lo; S.ve = c.hi; S.pin = null; bodyScroll.scrollTop = 0; $("readScroll").scrollTop = 0;
+  document.querySelectorAll(".sirv").forEach((b, j) => b.setAttribute("aria-current", j === i ? "true" : "false"));
+  renderLedger(); renderReadStats(); renderDetail(); draw(); }
+function zoom(f, center){ const c = contig(); const span = S.ve - S.vs; let ns = Math.min(c.hi - c.lo, Math.max(40, span * f));
+  const cx = center ?? (S.vs + S.ve)/2; const t = (cx - S.vs)/span; S.vs = cx - t*ns; S.ve = S.vs + ns; clampView(); draw(); }
+function clampView(){ const c = contig(); const span = S.ve - S.vs; if (S.vs < c.lo){ S.vs = c.lo; S.ve = c.lo + span; } if (S.ve > c.hi){ S.ve = c.hi; S.vs = c.hi - span; } }
+function hitAt(list, x, y){ let best = null; for (const h of list){ if (x >= h.x0 - 2 && x <= h.x1 + 2 && y >= h.y0 && y <= h.y1){ if (h.t === "junc"){ if (!best || best.t === "junc" && h.w < best.w) best = h; } else if (h.t !== "ruler" && h.t !== "cov") best = h; } } return best; }
+function showTip(h, ev){
+  let html;
+  if (h.t === "model") html = describe({kind:"model", d:h.d, caller:h.caller}, false);
+  else if (h.t === "truth") html = describe({kind:"truth", d:h.d}, false);
+  else if (h.t === "read") html = describe({kind:"read", d:h.d}, false);
+  else if (h.t === "junc") html = describe({kind:"junc", d:h.d}, false);
+  if (!html){ tip.hidden = true; return; }
+  tip.innerHTML = html; tip.hidden = false;
+  const w = tip.offsetWidth, hh = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + hh > innerHeight - 8) y = ev.clientY - hh - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function bindCanvas(cv, key){
+  let drag = null;
+  cv.addEventListener("pointerdown", e => { const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
+    const onRuler = key === "hdr" && y < 30 && x > labelW();
+    drag = {x0:e.clientX, vs:S.vs, ve:S.ve, moved:false, ruler:onRuler, rx:x, id:e.pointerId}; cv.setPointerCapture(e.pointerId); cv.style.cursor = onRuler ? "col-resize" : "grabbing"; });
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; const W = cv.clientWidth;
+    if (drag){ const dx = e.clientX - drag.x0; if (Math.abs(dx) > 3) drag.moved = true;
+      if (drag.ruler){ if (drag.moved){ draw(); const ctx = hdr.getContext("2d"); ctx.fillStyle = T.accent; ctx.globalAlpha = .18; ctx.fillRect(Math.min(drag.rx, x), 0, Math.abs(x - drag.rx), hdr.clientHeight); ctx.globalAlpha = 1; } }
+      else if (drag.moved){ const bp = dx / (W - labelW() - PADR) * (drag.ve - drag.vs); S.vs = drag.vs - bp; S.ve = drag.ve - bp; clampView(); draw(); }
+      tip.hidden = true; return; }
+    const h = hitAt(hits[key], x, y); if (h) { showTip(h, e); cv.style.cursor = "pointer"; } else { tip.hidden = true; cv.style.cursor = key === "hdr" && y < 30 ? "col-resize" : "grab"; } });
+  cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; const W = cv.clientWidth;
+    if (drag && drag.ruler && drag.moved){ const a = gOf(Math.min(drag.rx, x), W), b = gOf(Math.max(drag.rx, x), W); if (b - a > 20){ S.vs = a; S.ve = b; clampView(); } draw(); }
+    else if (drag && !drag.moved){ const h = hitAt(hits[key], x, y);
+      if (h && h.t !== "ruler" && h.t !== "cov"){ const kind = h.t; const same = S.pin && S.pin.d === h.d;
+        S.pin = same ? null : {kind, d:h.d, caller:h.caller, ex: kind === "model" || kind === "truth" ? h.d.ex : kind === "read" ? h.d.bl : [[h.d[0], h.d[1]]]}; renderDetail(); draw(); } }
+    drag = null; cv.style.cursor = "grab"; });
+  cv.addEventListener("pointerleave", () => { if (!drag) tip.hidden = true; });
+  cv.addEventListener("dblclick", e => { const r = cv.getBoundingClientRect(); zoom(.5, gOf(e.clientX - r.left, cv.clientWidth)); });
+  cv.addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey){ e.preventDefault(); const r = cv.getBoundingClientRect(); const d = e.deltaY || e.deltaX; zoom(d > 0 ? 1.25 : .8, gOf(e.clientX - r.left, cv.clientWidth)); } }, {passive:false});
+}
+
+function setSeg(el, attr, val){ el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset[attr] === val ? "true" : "false")); }
+function bindControls(){
+  $("armSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.arm = b.dataset.arm; setSeg($("armSeg"), "arm", S.arm); save(); S.pin = null; renderChips(); renderList(); renderLedger(); renderDetail(); draw(); });
+  $("nSlider").addEventListener("input", e => { S.ni = +e.target.value; $("nOut").textContent = NS[S.ni] + " bp"; save(); if (S.pin && S.pin.kind === "model") S.pin = null; renderList(); renderLedger(); renderDetail(); drawBody(); drawHeader(); });
+  $("readMode").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.readMode = b.dataset.v; setSeg($("readMode"), "v", S.readMode); drawBody(); });
+  $("optSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const o = b.dataset.o; S[o] = !S[o]; b.setAttribute("aria-pressed", S[o] ? "true" : "false"); drawBody(); });
+  $("zIn").addEventListener("click", () => zoom(.5)); $("zOut").addEventListener("click", () => zoom(2));
+  $("zReset").addEventListener("click", () => { const c = contig(); S.vs = c.lo; S.ve = c.hi; draw(); });
+  document.addEventListener("keydown", e => { if (e.target.closest("input,textarea")) return; const n = S.data[S.sample]?.contigs.length || 0;
+    if (e.key === "ArrowDown" || e.key === "j"){ e.preventDefault(); selectContig(Math.min(n-1, S.contig+1)); document.querySelectorAll(".sirv")[S.contig]?.focus(); }
+    if (e.key === "ArrowUp" || e.key === "k"){ e.preventDefault(); selectContig(Math.max(0, S.contig-1)); document.querySelectorAll(".sirv")[S.contig]?.focus(); }
+    if (e.key === "r"){ const c = contig(); S.vs = c.lo; S.ve = c.hi; draw(); }
+    if (e.key === "+" || e.key === "="){ zoom(.5); } if (e.key === "-"){ zoom(2); } });
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 60); }).observe($("viewer"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+}
+async function loadSample(name){
+  S.sample = name; setSeg($("sampleSeg"), "s", name);
+  if (!S.data[name]){ const el = document.getElementById("data-" + name); S.data[name] = await decode(el.textContent.trim()); }
+  const keep = S.contig; renderList(); renderChips(); renderLegend(); selectContig(Math.min(keep, S.data[name].contigs.length - 1));
+}
+function init(){
+  setSeg($("armSeg"), "arm", S.arm); $("nSlider").value = S.ni; $("nOut").textContent = NS[S.ni] + " bp";
+  const seg = $("sampleSeg");
+  for (const s of SAMPLES){ const b = document.createElement("button"); b.type = "button"; b.dataset.s = s.id; b.textContent = s.label;
+    if (!s.ready){ b.disabled = true; b.title = "Pipeline still running for this sample"; b.textContent += " · pending"; }
+    b.addEventListener("click", () => { if (s.ready) loadSample(s.id); }); seg.appendChild(b); }
+  bindControls(); bindCanvas(hdr, "hdr"); bindCanvas(bdy, "bdy"); bindCanvas(rds, "rds");
+  loadSample(SAMPLES.find(s => s.ready).id);
+}
+init();
+})();
+</script>

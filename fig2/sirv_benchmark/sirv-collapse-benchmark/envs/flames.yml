@@ -1,0 +1,8 @@
+# FLAMES 1.8.0 (spike-in "SIRV" config). Its python steps run through basilisk.
+name: bench-flames
+channels: [conda-forge, bioconda]
+dependencies:
+  - bioconductor-flames=1.8.0
+  - minimap2
+  - samtools
+  - r-jsonlite

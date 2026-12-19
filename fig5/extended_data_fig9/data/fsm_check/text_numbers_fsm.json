@@ -1,0 +1,32 @@
+{
+ "switches": {
+  "switches": 588,
+  "fsm_covered": 539,
+  "holds": 380,
+  "holds_frac": 0.705,
+  "by_category": {
+   "alt_first_exon": 0.791,
+   "alt_last_exon": 0.701,
+   "internal_switch": 0.559,
+   "internal_unresolved": 0.851
+  }
+ },
+ "text": {
+  "nova04_biased": {
+   "n": 733,
+   "fetal_covered": 603,
+   "fetal_absent": 0.73,
+   "fetal_organoid_like": 0.04,
+   "isoseq_covered": 533,
+   "isoseq_used": 0.113
+  },
+  "biased_and_FSM_biased": {
+   "n": 550,
+   "fetal_covered": 443,
+   "fetal_absent": 0.731,
+   "fetal_organoid_like": 0.034,
+   "isoseq_covered": 396,
+   "isoseq_used": 0.129
+  }
+ }
+}

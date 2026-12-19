@@ -1,0 +1,15 @@
+# versions this analysis was run and tested with (Python 3.13)
+scanpy==1.12.4
+anndata
+mudata
+muon==0.2.0
+mofapy2==0.7.5
+liana==1.10.0
+decoupler==2.2.0
+harmonypy==2.1.0
+pynndescent
+h5py
+numpy
+scipy
+pandas
+matplotlib

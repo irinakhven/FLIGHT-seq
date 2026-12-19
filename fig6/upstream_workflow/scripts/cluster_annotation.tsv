@@ -1,0 +1,38 @@
+leiden	population	group	evidence
+0	Not assigned (few molecules)	Not assigned	median 652 molecules, no marker beyond Meg3
+1	Cerebellar granule cells	Cerebellar neurons	Cbln3, Gabra6, Neurod1, Zic1; granule layer of the folia
+22	Cerebellar granule cells	Cerebellar neurons	Cbln3, Gabra6, Neurod1, Calb2; granule layer of the folia
+20	Purkinje cells	Cerebellar neurons	Pcp2, Ppp1r17, Car8, Atp2a3
+15	Cerebellar molecular-layer interneurons	Cerebellar neurons	Kit, Tfap2b, Pvalb, Gad1
+30	Bergmann glia	Astrocytes	Gdf10, A2m, Timp4, Slc1a3; cerebellum only
+11	Cortex layer 2/3	Cortex and hippocampus, excitatory	Slc17a7, Slc30a3, C1ql3, Lmo4; outer cortex
+12	Cortex layer 4/5 (Scnn1a)	Cortex and hippocampus, excitatory	Slc17a7, Scnn1a, Rspo1, Etv1
+10	Cortex layer 5	Cortex and hippocampus, excitatory	Fezf2, Bcl11b, Pou3f1, Parm1
+16	Cortex layer 5 near-projecting and 6b	Cortex and hippocampus, excitatory	Tshz2, Vwc2l, Ccn2, Trhr
+27	Cortex layer 6	Cortex and hippocampus, excitatory	Rprm, Hs3st4, Tbr1, Ccn2
+2	Subiculum and retrohippocampal cortex	Cortex and hippocampus, excitatory	Ddit4l, Tshz2, Neurod6, Slc17a6; next to the hippocampus
+6	Hippocampus CA pyramidal cells	Cortex and hippocampus, excitatory	Fibcd1, Spink8, Wfs1, Neurod6; arc of the pyramidal layer
+29	Dentate gyrus granule cells	Cortex and hippocampus, excitatory	Prox1, C1ql2, Dsp; band of the granule layer
+26	Cortical and hippocampal interneurons	Telencephalic GABAergic neurons	Lhx6, Sst, Cort, Crhbp, Npy
+14	Striatal medium spiny neurons	Telencephalic GABAergic neurons	Ppp1r1b, Gpr88, Drd1, Rgs9, Penk
+25	Lateral septum neurons	Telencephalic GABAergic neurons	Trpc4, Zic1, Dgkg, Prkcd, Slc32a1
+28	Thalamus	Thalamus, midbrain and hindbrain, glutamatergic	Tcf7l2, Prkcd, Rgs16, Ntng1, Slc17a6
+32	Thalamic nucleus (Foxp2, Cbln4)	Thalamus, midbrain and hindbrain, glutamatergic	Foxp2, Cbln4, Tcf7l2, Slc17a6; small compact group next to the thalamus
+24	Midbrain colliculus, glutamatergic	Thalamus, midbrain and hindbrain, glutamatergic	Lhx9, Shox2, Tcf7l2, Slc17a6; in front of the cerebellum
+13	Hypothalamus, midbrain and hindbrain, glutamatergic	Thalamus, midbrain and hindbrain, glutamatergic	Slc17a6, Adcyap1, Hap1, Cacna2d1
+3	Hypothalamus, midbrain and hindbrain, GABAergic	Subcortical inhibitory and modulatory neurons	Gad1, Gad2, Slc32a1, Hap1, Peg3
+4	Midbrain GABAergic (Gata3, Tal1)	Subcortical inhibitory and modulatory neurons	Gad2, Slc32a1, Tal1, Sox14, Otx2, Gata3
+5	Hindbrain neurons (glycinergic)	Subcortical inhibitory and modulatory neurons	Slc6a5, Glra1, Nefh, Syt2, Kcna2
+36	Dopaminergic neurons	Subcortical inhibitory and modulatory neurons	Th, Slc6a3, Slc18a2, Ddc, Nr4a2
+35	Cholinergic motor neurons	Subcortical inhibitory and modulatory neurons	Chat, Slc5a7, Slc18a3, Prph, Isl1
+7	Oligodendrocytes	Oligodendrocyte lineage	Mal, Mog, Mag, Opalin, Cldn11
+17	Oligodendrocytes	Oligodendrocyte lineage	Mal, Mag, Plp1, Trf, Cldn11 (fewer molecules)
+8	Oligodendrocytes (Klk6, hindbrain)	Oligodendrocyte lineage	Klk6, Hapln2, Apod, Gjb1; hindbrain and fibre tracts
+21	Oligodendrocyte precursor cells	Oligodendrocyte lineage	Pdgfra, Cspg4, Gpr17, C1ql1
+19	Astrocytes	Astrocytes	Gja1, Aqp4, Slc7a10, Fgfr3, Agt
+18	Astrocytes (many mitochondrial reads)	Astrocytes	Slc1a2, Aldoc, Apoe, Cst3; 5.6% mitochondrial reads; tissue edge
+23	Microglia	Immune and vascular cells	Csf1r, P2ry12, Cx3cr1, Tmem119
+31	Endothelial and mural cells	Immune and vascular cells	Flt1, Ly6c1, Slco1a4, Rgs5
+34	Leptomeningeal cells	Immune and vascular cells	Dcn, Col1a1, Slc6a13, Aldh1a2; tissue surface
+9	Not assigned (doublets)	Not assigned	73% of the cluster flagged by Scrublet; oligodendrocyte genes plus others
+33	Not assigned (doublets)	Not assigned	55% of the cluster flagged by Scrublet; astrocyte genes plus others

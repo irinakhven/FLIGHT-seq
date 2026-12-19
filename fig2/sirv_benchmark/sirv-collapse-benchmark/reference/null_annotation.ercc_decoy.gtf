@@ -1,0 +1,4 @@
+##gtf-version 2.2
+ERCC-00002	null_annotation	gene	1	10	.	+	.	gene_id "NULL_GENE"; gene_name "NULL_GENE";
+ERCC-00002	null_annotation	transcript	1	10	.	+	.	gene_id "NULL_GENE"; transcript_id "NULL_TX"; gene_name "NULL_GENE";
+ERCC-00002	null_annotation	exon	1	10	.	+	.	gene_id "NULL_GENE"; transcript_id "NULL_TX"; exon_number "1"; gene_name "NULL_GENE";

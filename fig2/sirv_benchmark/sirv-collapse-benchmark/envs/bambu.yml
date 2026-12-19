@@ -1,0 +1,10 @@
+# r-biocmanager is required at run time even though bambu does not declare it.
+name: bench-bambu
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base
+  - bioconductor-bambu=3.12.1
+  - bioconductor-rsamtools
+  - bioconductor-genomicfeatures
+  - r-dplyr
+  - r-biocmanager

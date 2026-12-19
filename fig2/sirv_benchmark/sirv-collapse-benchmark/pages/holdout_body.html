@@ -1,0 +1,340 @@
+<style>
+.hm .cl{font:9.5px var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 14px 2px;font-size:12px;color:var(--ink-2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:8px 14px 14px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.kpi .v{font:600 20px var(--mono);color:var(--ink)}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.why{display:grid;gap:10px;padding:8px 14px 16px;font-size:13px;color:var(--ink-2)}
+.why b{color:var(--ink)}
+.why .row{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:start}
+.why .row i{width:10px;height:10px;border-radius:50%;margin-top:5px;display:inline-block}
+</style>
+<div class="wrap">
+  <section class="lede">
+    <div>
+      <div class="eyebrow">SIRV Set 4 · hold-out · 3 samples × 3 folds</div>
+      <h1>SIRV Hold-out Benchmark</h1>
+      <p>Each caller ran in its annotation-guided mode with an annotation that had 12–14 true SIRV transcripts removed. The question is how many of the hidden transcripts each caller finds again from the reads alone, and how trustworthy its other novel calls are. Three folds hide 39 different transcripts from SIRV1–7, each with at least 155 exactly matching reads in every sample. Exact match means every junction within ±5 bp and both ends within ±50 bp.</p>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <nav class="rail" aria-label="Hold-out selection">
+    <div class="ctl"><span>Sample</span><div class="seg" id="segSample"></div></div>
+    <div class="ctl"><span>Match</span><div class="seg" id="segCrit">
+      <button type="button" data-v="exact">Exact model</button><button type="button" data-v="chain">Splice chain only</button></div></div>
+    <div class="ctl"><span>Model support</span><div class="seg" id="segSup">
+      <button type="button" data-v="native">Native</button><button type="button" data-v="ge5">≥ 5 reads</button><button type="button" data-v="ge20">≥ 20</button><button type="button" data-v="ge50">≥ 50</button></div></div>
+    <div class="ctl"><span>Callers</span><div class="toggles" id="altToggle">
+      <button type="button" class="tg" data-v="alt"><i style="border-top-color:var(--muted)"></i>Show alternative modes</button></div></div>
+  </nav>
+
+  <div class="grid">
+    <article class="card span-7">
+      <header><h2>Finding the hidden transcripts vs. trusting the novel calls</h2><p class="sub">Across: share of hidden transcripts recovered. Up: share of a caller's novel calls (structures not in the annotation it was given) that are one of the hidden transcripts. The top right corner finds everything that was removed and reports nothing else new. Hover a dot for counts.</p></header>
+      <div class="legend" id="scLegend"></div>
+      <div class="body" id="scChart"></div>
+    </article>
+
+    <article class="card span-5">
+      <header><h2>Recovery by kind of novelty</h2><p class="sub">Each hidden transcript is classed against the annotation that remained in its fold: a new splice junction, a new combination of known junctions, or a shorter version whose chain is a stretch of an annotated transcript.</p></header>
+      <div class="legend" id="typeLegend"></div>
+      <div class="body" id="typeChart"></div>
+    </article>
+
+    <article class="card span-12">
+      <header><h2>Every hidden transcript, every caller</h2><p class="sub">Columns are the 39 hidden transcripts, grouped by fold. Darker cells mean the transcript was recovered exactly in more samples; a ring marks samples where only the splice chain came back, with ends off by more than 50 bp. Hover a cell for reads and per-sample outcome.</p></header>
+      <div class="legend" id="hmLegend"></div>
+      <div class="body tblw" id="hmChart"></div>
+    </article>
+
+    <article class="card span-7">
+      <header><h2>What the novel calls are</h2><p class="sub">Every model a caller reports outside the annotation it was given, summed over the selection. Green is a hidden transcript recovered exactly, amber is a hidden transcript with ends off, red is a structure that is not a SIRV transcript at all.</p></header>
+      <div class="legend" id="novLegend"></div>
+      <div class="body" id="novChart"></div>
+    </article>
+
+    <article class="card span-5">
+      <header><h2>Why callers miss</h2></header>
+      <div class="why" id="why"></div>
+    </article>
+
+    <article class="card span-12">
+      <header><h2>Every caller in the current selection</h2><p class="sub">Summed over the selected samples and all three folds. Hidden recall counts distinct hidden transcripts (one-to-one). Annotated recall is the remaining conventional SIRVs found exactly. Overall P / R / F1 scores every model against all 69 conventional SIRVs. Click a header to sort.</p></header>
+      <div class="tblw"><table id="tbl"></table></div>
+    </article>
+
+    <article class="card span-12">
+      <header><h2>Reading the hold-out benchmark</h2></header>
+      <div class="notes">
+        <div><h3>Hidden sets</h3><p>Three folds, two transcripts per SIRV1–7 gene where enough qualified (SIRV2 and SIRV7 have fewer), no transcript hidden twice. Eligible transcripts are multi-exonic, have a splice chain shared with no other SIRV, and have ≥ 20 exactly matching reads in every sample (the 39 chosen have ≥ 155). The design table is <code>reference/holdout_folds.tsv</code>.</p></div>
+        <div><h3>What each caller was given</h3><p>The same reads and the same reduced annotation per fold, in each caller's annotation-guided mode: FlightCollapse 0.6.0 (N = 200 and 500) and 0.5.1 native; Bambu with discovery on; IsoQuant v2; FLAIR 3 <code>transcriptome</code> with the annotation plus a long-read junction BED; FLAMES; Isosceles min1 and min50. Iso-Seq collapse never sees an annotation, so each sample's collapse is reused and only Pigeon reruns.</p></div>
+        <div><h3>Novel calls</h3><p>A model is a novel call when its intron chain (±5 bp) matches no transcript in the annotation the caller was given. It is counted as real when its chain matches a hidden transcript. Several novel calls can hit the same hidden transcript (end variants), so the count of real novel calls can exceed the number of hidden transcripts recovered.</p></div>
+        <div><h3>How this complements the no-annotation arm</h3><p>Without any annotation every structure is novel, so the main benchmark measures assembly. Here the annotation covers 55–57 of 69 conventional SIRVs, which is the realistic case: a good reference that is missing a few isoforms. The callers that score best with the full annotation are the ones that lean on it most, and this is where that shows.</p></div>
+      </div>
+    </article>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script id="ho-data" type="application/json">/*__DATA__*/</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("ho-data").textContent);
+const SIDS = D.samples, FOLDS = D.folds;
+const TYPES = [["NNC","New junction"],["NIC","New combination"],["NIC_sub","Shorter version"]];
+const TYPELETTER = {NNC:"J", NIC:"C", NIC_sub:"S"};
+const SUPLABEL = {native:"native output", ge5:"≥ 5 reads", ge20:"≥ 20 reads", ge50:"≥ 50 reads"};
+const CALLERS = D.callers;
+const byKey = Object.fromEntries(CALLERS.map(c => [c.key, c]));
+const HID = D.hidden;
+const S = {sample:"all", crit:"exact", sup:"native", alt:false};
+try { Object.assign(S, JSON.parse(localStorage.getItem("sirvholdout") || "{}")); } catch(e) {}
+const persist = () => { try { localStorage.setItem("sirvholdout", JSON.stringify(S)); } catch(e) {} };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct = v => (100*v).toFixed(0) + "%", f3 = v => v.toFixed(3);
+const sids = () => S.sample === "all" ? SIDS : [S.sample];
+const shown = () => CALLERS.filter(c => S.alt || c.group !== "alt");
+const isFC = c => c.group === "fc";
+const hollow = c => c.group === "alt" || c.key === "FlightCollapse_051_end3_30";
+
+function agg(key){
+  const a = {tot:0, rec:0, type:{}, ttot:{}, nn:0, nr:0, nre:0, ar:[], pred:0, matched:0, truthrec:0, truth:0, per:{}};
+  for (const [t] of TYPES){ a.type[t] = 0; a.ttot[t] = 0; }
+  for (const s of sids()) for (const f of FOLDS){
+    const c = D.runs[s][f][key]; if (!c) continue; const x = c[S.sup];
+    const hid = HID.filter(h => h.fold === f);
+    const got = new Set(S.crit === "exact" ? x.he : x.hc);
+    a.tot += hid.length; a.rec += got.size;
+    for (const h of hid){ a.ttot[h.type]++; if (got.has(h.id)) a.type[h.type]++; }
+    a.nn += x.nn; a.nr += x.nr; a.nre += x.nre; a.ar.push(x.ar);
+    a.pred += x.ov[0]; a.matched += x.ov[1]; a.truthrec += x.ov[2]; a.truth += x.ov[3];
+  }
+  a.recall = a.tot ? a.rec / a.tot : 0;
+  a.novreal = S.crit === "exact" ? a.nre : a.nr;
+  a.novprec = a.nn ? a.novreal / a.nn : 0;
+  a.annrec = d3.mean(a.ar) || 0;
+  a.P = a.pred ? a.matched / a.pred : 0; a.R = a.truth ? a.truthrec / a.truth : 0; a.F1 = a.P + a.R ? 2*a.P*a.R/(a.P+a.R) : 0;
+  return a;
+}
+
+/* tooltip */
+const tip = document.getElementById("tip");
+function showTip(ev, title, rows){
+  tip.innerHTML = `<div class="t">${title}</div><div class="kv">${rows.map(([a,b]) => `<span>${a}</span><span>${b}</span>`).join("")}</div>`;
+  tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = Math.max(8,x) + "px"; tip.style.top = Math.max(8,y) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+const arows = a => [["Hidden recovered", `${a.rec} / ${a.tot} (${pct(a.recall)})`],["Novel calls", a.nn.toLocaleString()],["…that are hidden transcripts", `${a.novreal.toLocaleString()} (${pct(a.novprec)})`],["Annotated recall", pct(a.annrec)],["Overall F1", f3(a.F1)]];
+
+/* controls */
+function seg(id, key, onChange){
+  const el = document.getElementById(id);
+  const sync = () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v) === String(S[key]) ? "true" : "false"));
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; sync(); persist(); onChange(); });
+  sync();
+}
+document.getElementById("segSample").innerHTML = SIDS.map(s => `<button type="button" data-v="${s}">${s}</button>`).join("") + `<button type="button" data-v="all">All samples</button>`;
+const altBtn = document.querySelector("#altToggle .tg");
+const syncAlt = () => altBtn.setAttribute("aria-pressed", S.alt ? "true" : "false");
+altBtn.addEventListener("click", () => { S.alt = !S.alt; syncAlt(); persist(); renderAll(); });
+
+/* verdict */
+function renderVerdict(){
+  const fc = agg("FlightCollapse_060_N500");
+  const cmp = CALLERS.filter(c => c.group === "cmp").map(c => ({c, a:agg(c.key)}));
+  const bestR = cmp.reduce((m,o) => o.a.recall > m.a.recall ? o : m);
+  const bestP = cmp.filter(o => o.a.nn >= 10).reduce((m,o) => o.a.novprec > m.a.novprec ? o : m);
+  document.getElementById("verdict").innerHTML =
+    `<b>${S.sample === "all" ? "All three samples" : S.sample}</b>, ${S.crit === "exact" ? "exact models" : "splice chains"}, ${SUPLABEL[S.sup]}.<br>` +
+    `<b>FlightCollapse 0.6.0</b> (N=500): recovers <span class="num">${fc.rec}/${fc.tot}</span> hidden (<span class="num">${pct(fc.recall)}</span>); ` +
+    `<span class="num">${pct(fc.novprec)}</span> of its <span class="num">${fc.nn}</span> novel calls are real.<br>` +
+    `Best other recovery: <b>${bestR.c.label}</b> <span class="num">${pct(bestR.a.recall)}</span> (<span class="num">${pct(bestR.a.novprec)}</span> of ${bestR.a.nn.toLocaleString()} novel calls real).<br>` +
+    `Most trustworthy novel calls: <b>${bestP.c.label}</b> <span class="num">${pct(bestP.a.novprec)}</span>, recovering <span class="num">${pct(bestP.a.recall)}</span>.`;
+}
+
+/* scatter */
+function renderScatter(){
+  const host = document.getElementById("scChart"); host.innerHTML = "";
+  const W = Math.max(320, host.clientWidth), H = Math.round(Math.min(460, W*0.66)), m = {l:48, r:18, t:12, b:40};
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0,1],[m.l, W-m.r]), y = d3.scaleLinear([0,1],[H-m.b, m.t]);
+  svg.append("g").attr("class","gridl").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H-m.t-m.b)).tickFormat(""));
+  svg.append("g").attr("class","gridl").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format(".0%")));
+  svg.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".0%")));
+  svg.append("text").attr("class","axlabel").attr("x", W-m.r).attr("y", H-6).attr("text-anchor","end").text("Hidden transcripts recovered");
+  svg.append("text").attr("class","axlabel").attr("transform",`translate(12,${m.t}) rotate(-90)`).attr("text-anchor","end").text("Novel calls that are real");
+  const pts = shown().map(c => ({c, a:agg(c.key)}));
+  const labels = [];
+  for (const {c, a} of pts){
+    const cx = x(a.recall), cy = y(a.novprec), fcol = css(c.color);
+    const sym = d3.symbol().type(isFC(c) ? d3.symbolDiamond : d3.symbolCircle).size(isFC(c) ? 150 : 100)();
+    svg.append("path").attr("d", sym).attr("transform", `translate(${cx},${cy})`)
+      .attr("fill", hollow(c) ? css("--surface") : fcol).attr("stroke", hollow(c) ? fcol : css("--surface")).attr("stroke-width", hollow(c) ? 2 : 1.5)
+      .style("cursor","pointer").on("mousemove", ev => showTip(ev, c.label, arows(a))).on("mouseleave", hideTip);
+    labels.push({x:cx, y:cy, text: W < 560 ? c.label.replace("FlightCollapse","FC").replace(" transcriptome","") : c.label, fc:isFC(c)});
+  }
+  // labels: greedy placement avoiding overlaps
+  const boxes = labels.map(L => [L.x-7, L.y-7, L.x+7, L.y+7]);
+  for (const L of labels.sort((a,b) => b.fc - a.fc)){
+    const w = L.text.length * 6.3, h = 12;
+    const cands = [[10,4],[10,-8],[-10-w,4],[-10-w,-8],[-w/2,-12],[-w/2,20],[10,16],[-w-10,16]];
+    for (const [dx,dy] of cands){
+      const b = [L.x+dx, L.y+dy-h+2, L.x+dx+w, L.y+dy+2];
+      if (b[0] < m.l || b[2] > W-2 || b[1] < 0 || b[3] > H-m.b) continue;
+      if (boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      boxes.push(b);
+      svg.append("text").attr("x", L.x+dx).attr("y", L.y+dy).attr("font-size", 11.5).attr("font-weight", L.fc ? 600 : 500)
+        .attr("fill", css(L.fc ? "--ink" : "--ink-2")).text(L.text).style("pointer-events","none");
+      break;
+    }
+  }
+  document.getElementById("scLegend").innerHTML = shown().filter((c,i,arr) => arr.findIndex(o => o.color === c.color) === i)
+    .map(c => `<span><span class="sw" style="background:var(${c.color})"></span>${c.group === "fc" ? "FlightCollapse (◆; open = 0.5.1)" : c.label.replace(" transcriptome","").replace(" min50","")}</span>`).join("") +
+    (S.alt ? `<span><span class="sw" style="border:2px solid var(--muted);background:transparent"></span>Alternative mode</span>` : "");
+}
+
+/* recovery by type: small multiples */
+function renderType(){
+  const host = document.getElementById("typeChart"); host.innerHTML = "";
+  const cs = shown(); const rows = cs.map(c => ({c, a:agg(c.key)}));
+  const W = Math.max(320, host.clientWidth), lw = Math.min(150, W*0.36), rh = 19, top = 34;
+  const H = top + rows.length * rh + 26;
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const pw = (W - lw - 8) / 3;
+  rows.forEach((r,i) => svg.append("text").attr("x", lw-8).attr("y", top + i*rh + rh/2 + 4).attr("text-anchor","end").attr("font-size", 11.5)
+    .attr("font-weight", isFC(r.c) ? 600 : 400).attr("fill", css(isFC(r.c) ? "--ink" : "--ink-2"))
+    .text(W < 560 ? r.c.label.replace("FlightCollapse","FC").replace(" transcriptome","").replace(" correct + collapse"," c+c") : r.c.label));
+  TYPES.forEach(([t, tl], j) => {
+    const x0 = lw + j*pw, x = d3.scaleLinear([0,1],[x0+4, x0+pw-10]);
+    const n = rows.length ? rows[0].a.ttot[t] : 0;
+    svg.append("text").attr("x", x0+4).attr("y", 14).attr("font-size", 11.5).attr("font-weight", 600).attr("fill", css("--ink")).text(pw < 120 ? ({NNC:"Junction",NIC:"Combination",NIC_sub:"Shorter"})[t] : tl);
+    svg.append("text").attr("x", x0+4).attr("y", 27).attr("font-size", 10.5).attr("fill", css("--muted")).text(pw < 120 ? `n = ${n}` : `${n} hidden cases`);
+    svg.append("g").attr("class","gridl").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).tickValues([0,.5,1]).tickSize(-(H-24-top+4)).tickFormat(""));
+    svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-24})`).call(d3.axisBottom(x).tickValues([.5,1]).tickFormat(v => v === 1 ? "all" : "50%"));
+    rows.forEach((r,i) => {
+      const v = r.a.ttot[t] ? r.a.type[t] / r.a.ttot[t] : 0, yy = top + i*rh + 4;
+      const g = svg.append("g").style("cursor","pointer")
+        .on("mousemove", ev => showTip(ev, `${r.c.label} · ${tl}`, [["Recovered", `${r.a.type[t]} / ${r.a.ttot[t]}`],["Share", pct(v)]])).on("mouseleave", hideTip);
+      g.append("rect").attr("x", x0+4).attr("y", yy-2).attr("width", pw-14).attr("height", rh-4).attr("fill","transparent");
+      g.append("rect").attr("x", x0+4).attr("y", yy).attr("height", rh-9).attr("rx", 3).attr("width", Math.max(0, x(v)-x0-4))
+        .attr("fill", hollow(r.c) ? "transparent" : css(r.c.color)).attr("stroke", hollow(r.c) ? css(r.c.color) : "none").attr("stroke-width", 1.4);
+    });
+  });
+  document.getElementById("typeLegend").innerHTML = "";
+}
+
+/* heatmap */
+function renderHeat(){
+  const host = document.getElementById("hmChart"); host.innerHTML = "";
+  const cs = shown(), ss = sids();
+  const cols = FOLDS.flatMap(f => HID.filter(h => h.fold === f).sort((a,b) => a.gene.localeCompare(b.gene, undefined, {numeric:true}) || a.id.localeCompare(b.id, undefined, {numeric:true})));
+  const avail = Math.max(320, host.clientWidth);
+  const lw = avail < 560 ? 92 : 168, gap = 8;
+  const cw = Math.max(14, Math.min(26, (avail - lw - 2*gap - 6) / cols.length)), ch = 20, top = 62;
+  const W = lw + cols.length*cw + 2*gap + 6, H = top + cs.length*ch + 8;
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class","hm").style("min-width", `${Math.min(W, 640)}px`);
+  const xpos = i => lw + i*cw + gap * FOLDS.indexOf(cols[i].fold);
+  const acc = css("--c-fc"), surf2 = css("--surface-2");
+  const shade = d3.scaleLinear([0, ss.length], [0, 1]);
+  // fold headers
+  FOLDS.forEach(f => { const idx = cols.map((c,i) => c.fold === f ? i : -1).filter(i => i >= 0);
+    svg.append("text").attr("x", xpos(idx[0])).attr("y", 10).attr("font-size", 10.5).attr("font-weight", 600).attr("fill", css("--muted")).text(`Fold ${f.slice(1)}`); });
+  cols.forEach((h, i) => {
+    svg.append("text").attr("class","cl").attr("transform", `translate(${xpos(i)+cw/2+3},${top-18}) rotate(-60)`).attr("fill", css("--ink-2")).text(h.id.replace("SIRV",""));
+    svg.append("text").attr("class","cl").attr("x", xpos(i)+cw/2).attr("y", top-5).attr("text-anchor","middle").attr("font-weight",600).attr("fill", css("--muted")).text(TYPELETTER[h.type])
+      .on("mousemove", ev => showTip(ev, h.id, [["Type", TYPES.find(t => t[0] === h.type)[1]]])).on("mouseleave", hideTip);
+  });
+  cs.forEach((c, r) => {
+    const yy = top + r*ch;
+    svg.append("text").attr("x", lw-8).attr("y", yy + ch/2 + 4).attr("text-anchor","end").attr("font-size", 11).attr("font-family", css("--sans"))
+      .attr("font-weight", isFC(c) ? 600 : 400).attr("fill", css(isFC(c) ? "--ink" : "--ink-2"))
+      .text(avail < 560 ? c.label.replace("FlightCollapse","FC").replace(" transcriptome","").replace(" correct + collapse"," c+c") : c.label);
+    cols.forEach((h, i) => {
+      let ex = 0, chOnly = 0; const per = [];
+      for (const s of ss){ const x = D.runs[s][h.fold][c.key]?.[S.sup]; if (!x) continue;
+        const e = x.he.includes(h.id), k = x.hc.includes(h.id);
+        if (e) ex++; else if (k) chOnly++;
+        per.push([s, e ? "exact" : k ? "chain only" : "missed"]); }
+      const v = S.crit === "exact" ? ex : ex + chOnly;
+      const g = svg.append("g").style("cursor","pointer")
+        .on("mousemove", ev => showTip(ev, `${h.id} · ${c.label}`, [["Gene", h.gene],["Type", TYPES.find(t => t[0] === h.type)[1]],["Introns", `${h.introns} (${h.novel_introns} new)`], ...ss.map(s => [`${s} (${h.reads[s].toLocaleString()} reads)`, per.find(p => p[0] === s)?.[1] || "—"])]))
+        .on("mouseleave", hideTip);
+      g.append("rect").attr("x", xpos(i)+1).attr("y", yy+1).attr("width", cw-2).attr("height", ch-2).attr("rx", 3)
+        .attr("fill", v === 0 ? surf2 : d3.interpolateRgb(surf2, acc)(0.25 + 0.75*shade(v)));
+      if (chOnly && S.crit === "exact") g.append("circle").attr("cx", xpos(i)+cw/2).attr("cy", yy+ch/2).attr("r", Math.min(cw,ch)/2-4)
+        .attr("fill","none").attr("stroke", css("--k1")).attr("stroke-width", 1.6);
+    });
+  });
+  const n = ss.length;
+  const sw = k => `<span class="sq" style="background:${k === 0 ? "var(--surface-2)" : d3.interpolateRgb(surf2, acc)(0.25 + 0.75*shade(k))};border:1px solid var(--line)"></span>`;
+  document.getElementById("hmLegend").innerHTML =
+    d3.range(0, n+1).map(k => `<span>${sw(k)}${n === 1 ? (k ? "recovered" : "missed") : `${k} of ${n} samples`}</span>`).join("") +
+    (S.crit === "exact" ? `<span><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--k1)" stroke-width="1.6"/></svg>chain only in some samples</span>` : "") +
+    TYPES.map(([t,l]) => `<span><b style="font:600 11px var(--mono);color:var(--muted)">${TYPELETTER[t]}</b>&nbsp;${l}</span>`).join("");
+}
+
+/* novel calls composition */
+function renderNovel(){
+  const host = document.getElementById("novChart"); host.innerHTML = "";
+  const rows = shown().map(c => { const a = agg(c.key); return {c, a, parts:[a.nre, a.nr - a.nre, a.nn - a.nr]}; });
+  const W = Math.max(320, host.clientWidth), lw = Math.min(170, W*0.36), rh = 22, H = rows.length*rh + 30;
+  const svg = d3.select(host).append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+  const x = d3.scaleLinear([0,1],[lw, W-64]); const ks = ["--k0","--k1","--k3"], kl = ["Hidden, exact","Hidden, ends off","Not a SIRV transcript"];
+  svg.append("g").attr("class","ax").attr("transform",`translate(0,${H-22})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%")));
+  rows.forEach((r, i) => {
+    const yy = i*rh + 4, tot = r.a.nn;
+    svg.append("text").attr("x", lw-8).attr("y", yy + 12).attr("text-anchor","end").attr("font-size", 11.5).attr("font-weight", isFC(r.c) ? 600 : 400)
+      .attr("fill", css(isFC(r.c) ? "--ink" : "--ink-2")).text(W < 560 ? r.c.label.replace("FlightCollapse","FC").replace(" transcriptome","") : r.c.label);
+    let acc = 0;
+    r.parts.forEach((p, j) => { if (!tot || !p) return; const x0 = x(acc/tot), x1 = x((acc+p)/tot); acc += p;
+      svg.append("rect").attr("x", x0).attr("y", yy+2).attr("width", Math.max(0, x1-x0-2)).attr("height", rh-8).attr("rx", 2).attr("fill", css(ks[j])).style("cursor","pointer")
+        .on("mousemove", ev => showTip(ev, `${r.c.label} · ${kl[j]}`, [["Models", p.toLocaleString()],["Share of novel calls", pct(p/tot)]])).on("mouseleave", hideTip); });
+    svg.append("text").attr("x", W-60).attr("y", yy+12).attr("font-size", 11).attr("font-family", css("--mono")).attr("fill", css("--muted")).text(tot ? tot.toLocaleString() : "none");
+  });
+  document.getElementById("novLegend").innerHTML = kl.map((l,j) => `<span><span class="sq" style="background:var(${ks[j]})"></span>${l}</span>`).join("") + `<span style="color:var(--muted)">right: novel calls</span>`;
+}
+
+/* why callers miss (static, with live numbers) */
+function renderWhy(){
+  const A = k => agg(k);
+  const fc = A("FlightCollapse_060_N500"), bam = A("Bambu"), fl = A("FLAIR"), flc = A("FLAIR_correct_collapse"), isc = A("Isosceles_min50"), fla = A("FLAMES"), iq = A("IsoQuant"), pg = A("IsoSeq_Pigeon");
+  const row = (c, t) => `<div class="row"><i style="background:var(${c})"></i><div>${t}</div></div>`;
+  document.getElementById("why").innerHTML = [
+    row("--c-fc", `<b>FlightCollapse</b> recovers ${pct(fc.recall)}. It misses the same two in every sample. SIRV615 shares both its junctions with the annotated SIRV613 and starts inside one of SIRV613's introns; with the annotation present its reads are folded into SIRV613, while the no-annotation run does find it. SIRV107 runs antisense to its neighbours and is missed by every caller except FLAMES (2 of 3 samples).`),
+    row("--c-bambu", `<b>Bambu</b> recovers ${pct(bam.recall)}. With an annotation it calibrates its novel-discovery threshold to that annotation, and on SIRVs almost every new candidate falls below it. Its few novel calls are right, so its overall F1 stays high on the strength of the annotation.`),
+    row("--c-flair", `<b>FLAIR</b> transcriptome recovers ${pct(fl.recall)}, at ${pct(fl.novprec)} novel-call precision. The classic correct + collapse route recovers ${pct(flc.recall)}: <code>flair correct</code> only keeps junctions present in the annotation, so a transcript with a new junction cannot come back.`),
+    row("--c-iq", `<b>IsoQuant</b> recovers ${pct(iq.recall)} with precise novel calls, but also reports only about half of the annotated SIRVs it was given.`),
+    row("--c-flames", `<b>FLAMES</b> recovers ${pct(fla.recall)} and <b>Isosceles</b> ${pct(isc.recall)}. Both are conservative about new structure; Isosceles mostly recovers new combinations of known junctions.`),
+    row("--c-isoseq", `<b>Iso-Seq + Pigeon</b> has the hidden chains in its collapse (${pct(pg.recall)} exact) but buries them in ${pg.nn.toLocaleString()} novel calls, of which ${pct(pg.novprec)} are real.`),
+  ].join("");
+}
+
+/* table */
+let sortKey = "rec", sortAsc = false;
+function renderTable(){
+  const t = document.getElementById("tbl");
+  const rows = shown().map(c => ({c, a:agg(c.key)}));
+  const val = r => ({name:r.c.label, rec:r.a.recall, NNC:r.a.type.NNC/(r.a.ttot.NNC||1), NIC:r.a.type.NIC/(r.a.ttot.NIC||1), NIC_sub:r.a.type.NIC_sub/(r.a.ttot.NIC_sub||1), nn:r.a.nn, np:r.a.novprec, ar:r.a.annrec, P:r.a.P, R:r.a.R, F1:r.a.F1})[sortKey];
+  rows.sort((a,b) => { const va = val(a), vb = val(b); const d = typeof va === "string" ? va.localeCompare(vb) : va - vb; return sortAsc ? d : -d; });
+  const cols = [["name","Caller"],["rec","Hidden recall"],["NNC","New junction"],["NIC","New combination"],["NIC_sub","Shorter version"],["nn","Novel calls"],["np","Novel calls real"],["ar","Annotated recall"],["F1","Overall P / R / F1"]];
+  t.innerHTML = `<thead><tr>${cols.map(([k,l]) => `<th data-k="${k}" ${k === sortKey ? `aria-sort="${sortAsc ? "ascending" : "descending"}"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(({c,a}) => `<tr class="${isFC(c) ? "fc" : ""}"><td><span class="sw" style="${hollow(c) ? `border:2px solid var(${c.color});background:transparent;width:9px;height:9px` : `background:var(${c.color})`}"></span>${c.label}</td>` +
+      `<td>${a.rec} / ${a.tot} · <b>${pct(a.recall)}</b><span class="bar" style="width:${Math.round(a.recall*60)}px;background:var(${c.color})"></span></td>` +
+      TYPES.map(([tt]) => `<td>${a.type[tt]} / ${a.ttot[tt]}</td>`).join("") +
+      `<td>${a.nn.toLocaleString()}</td><td>${pct(a.novprec)}</td><td>${pct(a.annrec)}</td><td>${f3(a.P)} / ${f3(a.R)} / <b>${f3(a.F1)}</b></td></tr>`).join("") + `</tbody>`;
+  t.querySelectorAll("th").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = k === "name"; } renderTable(); }));
+}
+
+function renderAll(){ renderVerdict(); renderScatter(); renderType(); renderHeat(); renderNovel(); renderWhy(); renderTable(); }
+seg("segSample", "sample", renderAll); seg("segCrit", "crit", renderAll); seg("segSup", "sup", renderAll); syncAlt();
+renderAll();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", renderAll);
+})();
+</script>

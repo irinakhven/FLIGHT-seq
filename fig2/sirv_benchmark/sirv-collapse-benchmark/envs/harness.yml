@@ -1,0 +1,11 @@
+# Benchmark harness: evaluation, normalization, read fidelity, page builders, stage-01 alignment.
+name: sirvbench
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.12
+  - pysam
+  - numpy
+  - scipy
+  - matplotlib
+  - minimap2=2.30
+  - samtools

@@ -1,0 +1,7 @@
+# FLAIR 3: `flair transcriptome` is used for the FLAIR rows of legs 2 and 3.
+name: bench-flair
+channels: [conda-forge, bioconda]
+dependencies:
+  - flair=3.0.1
+  - samtools
+  - bedtools

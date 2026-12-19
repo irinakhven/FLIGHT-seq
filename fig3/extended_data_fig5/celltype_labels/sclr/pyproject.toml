@@ -1,0 +1,22 @@
+[project]
+name = "sclr"
+version = "0.1.0"
+description = "Single-cell long-read isoform analysis toolkit (FLIGHT-seq / 10x long-read)"
+requires-python = ">=3.9"
+dependencies = [
+    "scanpy",
+    "anndata",
+    "pandas",
+    "numpy",
+    "scipy",
+    "statsmodels",
+    "matplotlib",
+    "leidenalg",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["sclr"]

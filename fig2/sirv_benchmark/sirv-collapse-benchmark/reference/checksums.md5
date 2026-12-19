@@ -1,0 +1,7 @@
+# md5 of every reference file used for the published results (prepare_reference.sh checks these)
+2545b40eaf37642344ee9367fdf4e1a3  set4_annotation.gtf
+f87febb48b64e140d092451180ddb6a7  set4_genome.fa
+4685d4e260271bfa947d8fc2721849f1  set4_structural_truth.gtf
+c6178e91d426f6d667b1457d9e65a5c0  set4_annotation.pigeon.gtf
+8d753dedb4d6b852e1da9936ddb913a4  set4_structural_annotation.gtf
+c24129301992eecb233a33133978de33  set4_structural_annotation.isoquant.gtf

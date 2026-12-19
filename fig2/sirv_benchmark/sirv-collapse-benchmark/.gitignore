@@ -1,0 +1,17 @@
+# local settings and outputs
+config.local.sh
+work/
+build/
+reference/build/
+__pycache__/
+*.pyc
+.run_all.lock
+*.log
+
+/results/
+/figures/pub/
+/envs/lock/
+!/build/
+/build/*
+!/build/bench.json
+!/build/holdout.json
