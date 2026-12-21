@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite this release of the FLIGHT-seq analysis code and the accompanying paper when available."
-title: "FLIGHT-seq paper analysis code"
+title: "FLIGHT-seq maps full-length isoforms across cell types of human retinal organoids"
 type: software
 authors:
   - given-names: "Irina"
@@ -13,9 +13,8 @@ authors:
     family-names: "Crausaz"
   - given-names: "Simone"
     family-names: "Picelli"
-version: "1.0.0"
-date-released: "2026-12-19"
-doi: "10.5281/zenodo.25418189"
+version: "1.0.1"
+date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/irinakhven/FLIGHT-seq"
 abstract: >-
