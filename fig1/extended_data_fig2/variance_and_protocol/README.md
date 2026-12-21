@@ -92,7 +92,7 @@ Everything is in `config.py`: input paths, the two versions, label correction
 covariates tested, and the chemistry variables used for within-day contrasts.
 Library metadata comes from `data/BD_SR_analysis/raw/comparison/samples_summary.csv`,
 which already carries the `patch_factors` corrections (weeks for BD_81–88,
-BD_123, BD_132–136). Further fixes go in `FACTOR_OVERRIDES`. The STD set is
+BD_132–136). Further fixes go in `FACTOR_OVERRIDES`. The STD set is
 `data/BD_SR_analysis/std_samples.txt` (31 libraries).
 
 **Depth matching.** `DOWNSAMPLE_TO = 3000` downsamples every cell above

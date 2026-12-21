@@ -269,7 +269,8 @@ def load_or_build(path_csv=None, sheet=None, tab=None, force=False):
         # takes effect without having to rebuild from the xlsx. It is a no-op
         # once the values are in.
         return apply_factor_overrides(
-            apply_derived_samples(pd.read_csv(path_csv, index_col=0)))
+            apply_derived_samples(pd.read_csv(path_csv, index_col=0))).drop(
+                index=C.EXCLUDE_SAMPLES, errors="ignore")
 
     sheet = sheet or C.SAMPLE_SHEET
     if not os.path.exists(sheet):
@@ -279,7 +280,7 @@ def load_or_build(path_csv=None, sheet=None, tab=None, force=False):
 
     table = build_factor_table(read_sample_sheet(sheet, tab))
     table = apply_derived_samples(table)
-    table = apply_factor_overrides(table)
+    table = apply_factor_overrides(table).drop(index=C.EXCLUDE_SAMPLES, errors="ignore")
     os.makedirs(os.path.dirname(path_csv), exist_ok=True)
     table.to_csv(path_csv)
     print(f"  wrote factor table: {path_csv}  ({len(table)} samples)")

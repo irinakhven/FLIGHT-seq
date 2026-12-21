@@ -6,7 +6,7 @@ Fig. 1b uses the [short-read atlas](short_read_atlas/), Fig. 1c the [read-length
 
 Run `python run.py figure1b --out ../results/figure1b` at the reviewer root. The [reviewer script](../reviewer/short_reads.py) calls the [atlas plotting functions](short_read_atlas/make_atlas_panels.py) and the original photoreceptor and RGC reviews. It uses the unintegrated UMAP, including the original row order. The separate integrated Harmony view remains in the upstream workflow.
 
-The source is `BD_SR_analysis/raw/comparison/joint/`. The package retains seven metadata and coordinate columns plus the cell ID from `joint_embedding.csv.gz` and the original `cell_type_scores.csv.gz` and `marker_expression.npz`. The stage table and marker order under `figures/atlas_panels/` are independent checks. Across 248,309 cells in 133 libraries, the three stages contain 34,307, 179,391 and 34,611 cells. The marker plot uses 36 genes from the scoring layer. It does not use the separate holdout-marker panel. See [ED2](extended_data_fig2/README.md) for the protocol analysis.
+The source is `BD_SR_analysis/raw/comparison/joint/`. The reviewer tables retain the 246,309 cells in 132 libraries from the released short-read matrix, with the original unintegrated coordinates, cell scores and marker expression in matching cell order. The early, intermediate and late stages contain 34,307 / 177,391 / 34,611 cells, respectively. The printed Fig. 1b still includes the 2,000 cells from BD123 that are excluded from the released matrix and this rerun. The marker plot uses 36 genes from the scoring layer. See [ED2](extended_data_fig2/README.md) for the protocol analysis.
 
 ## Short-read replay
 

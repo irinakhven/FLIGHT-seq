@@ -16,7 +16,8 @@ def figure1b(src):
                embeddings=[e for e in a.CONFIG['embeddings'] if e[0]=='uncorrected'])
     a.style(cfg)
     cells = a.load(cfg)
-    assert len(cells)==248309 and cells['sample'].nunique()==133
+    assert len(cells)==246309 and cells['sample'].nunique()==132
+    assert cells.index.is_unique and not cells['sample'].isin(['BD_123', 'BD123']).any()
     colors, types = a.celltype_colours(cells)
     key, x, y, label = cfg['embeddings'][0]
     umap = a.umap_panel(cells,x,y,'predicted_cell_type',colors,types,'Cell type — '+label,cfg)
@@ -25,7 +26,7 @@ def figure1b(src):
     bars = a.stacked_bars_h(cells,groups,types,colors,cfg,cfg['bar_size_stage_h'],'','Cell type composition per stage')
     tab = pd.crosstab(cells.group,cells.predicted_cell_type).loc[groups,types]
     pd.testing.assert_frame_equal(tab,pd.read_csv(src/'composition_by_stage.csv',index_col=0),check_names=False)
-    assert tab.sum(axis=1).tolist()==[34307,179391,34611]
+    assert tab.sum(axis=1).tolist()==[34307,177391,34611]
     tab.to_csv('composition_by_stage.csv')
     tab.div(tab.sum(axis=1),axis=0).mul(100).to_csv('composition_by_stage_percent.csv')
     dot,(means,pct,genes) = a.marker_dotplot(cells,src,types,cfg)
@@ -48,7 +49,11 @@ def protocol(src):
     pb = pd.read_csv(src/'pseudobulk_table.csv',index_col='sample')
     var = pd.read_csv(src/'pseudobulk_variance_ratio.csv',index_col=0).variance_ratio
     scores = pd.read_csv(src/'factor_scores.csv',index_col=0)
-    assert len(pb)==len(scores)==133 and pb.index.is_unique and set(pb.index)==set(scores.index)
+    assert len(pb)==len(scores)==132 and pb.index.is_unique and set(pb.index)==set(scores.index)
+    assert not pb.index.isin(['BD_123', 'BD123']).any()
+    for name in ('raw.csv', 'ds3000.csv'):
+        ids = pd.read_csv(src/name, usecols=['sample'])['sample']
+        assert ids.is_unique and set(ids)==set(pb.index)
     factors = dict(zip(ref.factor,ref.kind))
     assoc = joint.pc_factor_association(pb[var.index].to_numpy(),pb,factors,var.to_numpy(),len(var))
     rank = joint.rank_factors(assoc)
@@ -57,7 +62,7 @@ def protocol(src):
     assoc.to_csv('ED2a_associations.csv',index=False)
     f.C.SAMPLES_SUMMARY = src/'raw.csv'
     f.C.STD_SAMPLES_FILE = FIG/'short_read_atlas/std_samples.txt'
-    f.CFG.update(summary_raw=src/'raw.csv',summary_ds=src/'ds3000.csv',
+    f.CFG.update(n_libraries=len(pb),summary_raw=src/'raw.csv',summary_ds=src/'ds3000.csv',
                  factor_ranking='ED2a_ranking.csv',mofa_dir=src)
     aliases = {'aCat715 (± aptamer)':'Non-commercial RT 1','aCat607':'Non-commercial RT 2'}
     f.CFG['rows'] = [(g,aliases.get(label,label),samples,loaded)
@@ -69,7 +74,7 @@ def protocol(src):
     summ = f.summarise(eff)
     fr,part = f.variance_tables()
     shares = (fr.share_of_captured_variance*100).round().astype(int).tolist()
-    assert shares==[66,44,41,24,22,17,17,15] and len(summ)==27 and len(eff)==88
+    assert shares==[65,41,38,25,18,18,16,13] and len(summ)==27 and len(eff)==88
     for name,table in [('comparisons',eff),('forest',summ),('noise_floor',floor)]:
         table.to_csv('ED2b_'+name+'.csv',index=False)
     fig = f.draw(eff,summ,floor,fr,part)
@@ -85,6 +90,7 @@ def protocol(src):
         bbox=Bbox.union([ax.get_tightbbox(renderer) for ax in axes])
         fig.savefig('ED2'+name+'.pdf',bbox_inches=bbox.transformed(fig.dpi_scale_trans.inverted()).padded(.055))
     plt.close(fig)
+    print('132-library rerun on fixed fits. See the ED2 guide for differences from print.')
     print('PCA shares (%)',shares,'protocol rows',len(summ),'comparisons',len(eff))
 
 

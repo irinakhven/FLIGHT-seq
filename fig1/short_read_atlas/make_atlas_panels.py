@@ -17,7 +17,7 @@ ILLUSTRATOR
     label, tick and legend entry stays editable, and the axes, bars, legend
     swatches and frames are vector objects you can select individually.
 
-    The scatter points are the exception: 248,309 of them as vector paths makes
+    The scatter points are the exception: 246,309 of them as vector paths makes
     a file Illustrator opens in minutes and edits in seconds-per-click, so each
     UMAP's point cloud is a single embedded image at RASTER_DPI, with
     everything around it vector. This is the usual arrangement for a figure of
@@ -177,9 +177,11 @@ def style(cfg):
 
 def load(cfg):
     """Cells with their final labels, week and batch, from the joint tables."""
+    from bd_retorg.config import EXCLUDE_SAMPLES
     jd = cfg["joint_dirs"][cfg["dataset"]]
     emb = pd.read_csv(os.path.join(jd, "joint_embedding.csv.gz"), index_col=0,
                       low_memory=False)
+    emb = emb.loc[~emb["sample"].isin(EXCLUDE_SAMPLES)]
     sc = pd.read_csv(os.path.join(jd, "cell_type_scores.csv.gz"), index_col=0,
                      low_memory=False).reindex(emb.index)
 

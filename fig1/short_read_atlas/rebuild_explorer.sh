@@ -7,7 +7,7 @@ fi
 #
 # The whole rerun, start to finished HTML. Set it going and leave it.
 #
-#   1  all-sample runs   raw + ds3000   over all 133 samples
+#   1  all-sample runs   raw + ds3000   over all 132 samples
 #   2  sheet-2 runs      raw + ds3000   over the 31 standard-condition samples
 #   3  verify            every expected sample actually reached the joint table
 #   4  artifact          the combined four-dataset explorer
@@ -33,8 +33,7 @@ STD_ROOT="${STD_ROOT:-${FLIGHTSEQ_DATA}/BD_SR_analysis_std}"
 CODE_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 STD_LIST="${STD_LIST:-$CODE_DIR/std_samples.txt}"
 # How many samples the all-sample run must see before it is worth starting.
-# 113 up to the Sept 2026 sheet, 133 with pool274 + pool277 + BD_112 linked in.
-EXPECT_SAMPLES="${EXPECT_SAMPLES:-133}"
+EXPECT_SAMPLES="${EXPECT_SAMPLES:-132}"
 OUT_HTML="${OUT_HTML:-$ROOT/embedding_explorer_combined.html}"
 LOGDIR="${LOGDIR:-$ROOT/logs}"
 STAGES="${STAGES:-all std verify artifact}"
@@ -97,7 +96,7 @@ n_found=$("$PY" -m bd_retorg.run_analysis --dry-run 2>/dev/null \
           | sed -n 's/.*found \([0-9]\+\) samples.*/\1/p' | head -1)
 say "  samples visible : ${n_found:-unknown}"
 if [[ "${n_found:-0}" -lt "$EXPECT_SAMPLES" ]]; then
-  die "only ${n_found:-0} samples are visible, expected $EXPECT_SAMPLES. Check the input sample directories against the 133-library roster." "$STAGES"
+  die "only ${n_found:-0} samples are visible, expected $EXPECT_SAMPLES. Check the input sample directories against the 132-library roster." "$STAGES"
 fi
 if [[ ! -f "$STD_LIST" ]]; then
   die "the sheet-2 sample list is missing: $STD_LIST" "$STAGES"

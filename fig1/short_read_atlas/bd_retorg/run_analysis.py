@@ -299,7 +299,7 @@ def main(argv=None):
 
     _print_header("SAMPLE DISCOVERY")
     samples, skipped = io_utils.find_samples(args.input_dir,
-                                             exclude=args.exclude or C.EXCLUDE_SAMPLES)
+                                             exclude=set(C.EXCLUDE_SAMPLES).union(args.exclude or []))
     if args.samples:
         samples = {k: v for k, v in samples.items() if k in set(args.samples)}
     print(f"  found {len(samples)} samples under {args.input_dir}")

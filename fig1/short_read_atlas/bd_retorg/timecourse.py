@@ -64,7 +64,7 @@ OBS_OVERRIDES = {}
 
 # Samples to leave out. Mostly for asking "does the answer depend on these?" —
 # run once with them and once without, e.g. the grey/low-quality LU-31 set.
-EXCLUDE_SAMPLES = []
+EXCLUDE_SAMPLES = list(C.EXCLUDE_SAMPLES)
 
 # The samples the sheet marks grey (discarded / low quality), for --exclude-discarded.
 # They are one organoid batch on one day and a titration of RT conditions, not

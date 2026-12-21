@@ -13,7 +13,7 @@ Grey band = central 95% of STD-vs-STD differences on the same day
 (leave-one-out), i.e. the replicate noise floor.
 
 Right:
-  top     variance decomposition of the 133-library pseudobulk PCA
+  top     variance decomposition of the released pseudobulk PCA scores
           (bd_retorg factor_ranking_pseudobulk.csv, share of captured variance;
           factors are confounded, so shares overlap and do not sum to 100%)
   bottom  MOFAcell per cell type: between experiment days / chemistry within
@@ -97,7 +97,7 @@ CFG = dict(
     },
     variance_top=8,
     variance_highlight=["experiment_date", "cell_type_sheet", "organoid_batch", "rt_enzyme"],
-    n_libraries=133,
+    n_libraries=132,
     size_mm=(183, 120),
     font="Liberation Sans",          # metric-identical to Arial; swap to Arial in Illustrator
     colors=dict(ink="#0b0b0b", ink2="#52514e", muted="#8d8c86", grid="#e6e5e1",
@@ -116,7 +116,7 @@ def load_tables():
     raw = pd.read_csv(CFG["summary_raw"]).drop_duplicates("sample").set_index("sample")
     ds = pd.read_csv(CFG["summary_ds"]).drop_duplicates("sample").set_index("sample")
     md = io.load_metadata()
-    t = pd.DataFrame(index=raw.index)
+    t = pd.DataFrame(index=raw.index.difference(C.EXCLUDE_SAMPLES, sort=False))
     t["day"] = raw["experiment_date"].astype(str)
     t["batch"] = raw["organoid_batch"].astype(str)
     t["loaded"] = _num(raw["cells_loaded"])
@@ -133,6 +133,7 @@ def shift_vectors():
     r2 = pd.read_csv(os.path.join(CFG["mofa_dir"], "r2_per_view_factor.csv"), index_col=0)
     w = r2.mean(0).reindex(sc.columns)
     w = w / w.sum()
+    sc = sc.drop(index=C.EXCLUDE_SAMPLES, errors="ignore")
     z = (sc - sc.mean()) / sc.std()
     return z, w
 
@@ -380,7 +381,7 @@ def main():
     # 1. Each test library is compared with STD libraries from the same experiment day, organoid batch and cells loaded (20.10.2026: IDT-TSO STD, BD_201a-c).
     # 2. Genes per cell at 3,000 UMI (ds3000 median) and cDNA size are log2 ratios to the mean of those references; transcriptome shift is the R2-weighted distance in standardised non-integrated MOFAcell factor space.
     # 3. Grey band: central 95% of leave-one-out STD-vs-STD values (95th percentile for the shift); diamonds are row means with t 95% CI where n >= 3.
-    # 4. Variance decomposition: share of pseudobulk-PCA variance captured by each metadata factor (bd_retorg factor_ranking_pseudobulk.csv, 133 libraries); factors are confounded, so shares overlap and do not sum to 100%.
+    # 4. Variance decomposition: share of pseudobulk-PCA variance captured by each metadata factor (bd_retorg factor_ranking_pseudobulk.csv, 132 libraries); factors are confounded, so shares overlap and do not sum to 100%.
     fig.savefig(f"{CFG['out']}.pdf", dpi=300)     # text kept as text (Type 42)
     plt.close(fig)
     io.log(f"wrote {CFG['out']}.pdf")

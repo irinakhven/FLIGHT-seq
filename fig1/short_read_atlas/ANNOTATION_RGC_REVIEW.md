@@ -1,5 +1,7 @@
 # Cell-type annotation: what changed and how to run it
 
+> Historical annotation notes describe the original fit. For the 132-library release and its cell totals, see the [Fig. 1b guide](../README.md).
+
 Two corrections to the panel-score labels, each touching exactly one source
 label and leaving everything else alone, so they compose:
 

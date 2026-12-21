@@ -34,7 +34,7 @@ The self-contained reviewer folder uses `python run.py` with the same workflow n
 
 ## Short reads and SIRVs
 
-[Fig. 1b](../fig1/README.md) uses the unintegrated 133-library embedding. [ED2a,b](../fig1/extended_data_fig2/README.md) start from fitted PCs and MOFAcell scores. The [Fig. 2 benchmark](../fig2/README.md) rescores the three BD144 transcript holdout folds independently of the two retinal atlas holdout libraries. The [ED3 guide](../fig2/extended_data_fig3/README.md) distinguishes browser-weighted reads, saved models and organoid read tallies.
+[Fig. 1b](../fig1/README.md) uses the 132 released libraries on the original unintegrated embedding. [ED2a,b](../fig1/extended_data_fig2/README.md) start from fitted PCs and MOFAcell scores. The [Fig. 2 benchmark](../fig2/README.md) rescores the three BD144 transcript holdout folds independently of the two retinal atlas holdout libraries. The [ED3 guide](../fig2/extended_data_fig3/README.md) distinguishes browser-weighted reads, saved models and organoid read tallies.
 
 ## Shared cassette-exon screen
 

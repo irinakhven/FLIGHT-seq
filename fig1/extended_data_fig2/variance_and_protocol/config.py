@@ -58,12 +58,12 @@ VERSIONS = ["nonint", "harmony"]
 # ==============================================================================
 # SAMPLES
 # ==============================================================================
-EXCLUDE_SAMPLES = []          # e.g. ["BD_46_ribodpl"] (same material as BD_46)
+EXCLUDE_SAMPLES = ["BD_123"]          # e.g. ["BD_46_ribodpl"] (same material as BD_46)
 ONLY_SAMPLES    = None        # list -> restrict the run (testing)
 
 # Library metadata corrections are already patched into samples_summary.csv
 # by bd_retorg.patch_factors. Anything still wrong can be fixed here:
-#   {"BD_123": {"age_week_nominal": 30.0}}
+#   {"BD_132": {"age_week_nominal": 38.0}}
 FACTOR_OVERRIDES = {}
 
 # Depth matching: downsample every cell with more UMIs than this to exactly this

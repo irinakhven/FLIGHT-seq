@@ -3,7 +3,16 @@ message: "Please cite this release of the FLIGHT-seq analysis code and the accom
 title: "FLIGHT-seq paper analysis code"
 type: software
 authors:
-  - name: "FLIGHT-seq authors"
+  - given-names: "Irina"
+    family-names: "Khven"
+  - given-names: "Mariana M."
+    family-names: "Ribeiro"
+  - given-names: "Bérengère"
+    family-names: "Renault"
+  - given-names: "Sara"
+    family-names: "Crausaz"
+  - given-names: "Simone"
+    family-names: "Picelli"
 version: "1.0.0"
 date-released: "2026-12-19"
 doi: "10.5281/zenodo.25418189"

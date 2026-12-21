@@ -37,7 +37,7 @@ SAMPLE_METADATA_CSV = os.path.join(OUTPUT_ROOT, "sample_metadata.csv")
 FOLDER_GLOB = "BD_*"
 
 # Samples to skip entirely (ids as they appear in the sheet / folder names)
-EXCLUDE_SAMPLES = []
+EXCLUDE_SAMPLES = ["BD_123"]
 
 # Samples that were sequenced but never got their own row in the sheet, because
 # they are a second library off an existing sample. Each one inherits every
@@ -72,7 +72,6 @@ FACTOR_OVERRIDES = {
     "BD_88": {"age_week_nominal": 30.0},
 
     # Recorded organoid ages for libraries with no age in the sample sheet.
-    "BD_123": {"age_week_nominal": 30.0},
     "BD_132": {"age_week_nominal": 38.0},
     "BD_133": {"age_week_nominal": 38.0},
     "BD_134": {"age_week_nominal": 38.0},

@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 CODE = HERE.parent
 WORKFLOWS = {
     'verify':'Verify every data file and the code snapshot using SHA-256',
-    'figure1b':'Fig. 1b from 133-library coordinates, cell scores and marker expression',
+    'figure1b':'Fig. 1b from 132-library coordinates, cell scores and marker expression',
     'protocol':'ED2a,b from short-read PCA scores, library data and a saved MOFAcell fit',
     'ed6':'ED6a–e from all19, RTN4 structures, event arms and domain annotations',
     'read-qc':'Fig. 1c,e,f from saved medians and assignment tables',
