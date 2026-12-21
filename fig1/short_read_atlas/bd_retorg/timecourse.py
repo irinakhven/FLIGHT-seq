@@ -1717,6 +1717,8 @@ def main(argv=None):
     if not os.path.exists(joint):
         raise SystemExit(f"{joint} not found — run the joint analysis first")
     adata = load_joint(joint)
+    if not adata.obs[SAMPLE_KEY].isin(C.RELEASE_SAMPLES).all():
+        adata = filter_samples(adata, sorted(C.RELEASE_SAMPLES))
     if ONLY_SAMPLES:
         _print(f"  restricting to {len(ONLY_SAMPLES)} requested samples")
         adata = filter_samples(adata, ONLY_SAMPLES)

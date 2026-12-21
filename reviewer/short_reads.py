@@ -12,12 +12,13 @@ sys.path.insert(0,str(FIG/'short_read_atlas'))
 
 def figure1b(src):
     import make_atlas_panels as a
+    from bd_retorg.config import RELEASE_SAMPLES
     cfg = dict(a.CONFIG, joint_dirs={'raw':str(src)}, dataset='raw',
                embeddings=[e for e in a.CONFIG['embeddings'] if e[0]=='uncorrected'])
     a.style(cfg)
     cells = a.load(cfg)
     assert len(cells)==246309 and cells['sample'].nunique()==132
-    assert cells.index.is_unique and not cells['sample'].isin(['BD_123', 'BD123']).any()
+    assert cells.index.is_unique and set(cells['sample']) == RELEASE_SAMPLES
     colors, types = a.celltype_colours(cells)
     key, x, y, label = cfg['embeddings'][0]
     umap = a.umap_panel(cells,x,y,'predicted_cell_type',colors,types,'Cell type — '+label,cfg)
@@ -50,7 +51,7 @@ def protocol(src):
     var = pd.read_csv(src/'pseudobulk_variance_ratio.csv',index_col=0).variance_ratio
     scores = pd.read_csv(src/'factor_scores.csv',index_col=0)
     assert len(pb)==len(scores)==132 and pb.index.is_unique and set(pb.index)==set(scores.index)
-    assert not pb.index.isin(['BD_123', 'BD123']).any()
+    assert set(pb.index) == f.C.RELEASE_SAMPLES
     for name in ('raw.csv', 'ds3000.csv'):
         ids = pd.read_csv(src/name, usecols=['sample'])['sample']
         assert ids.is_unique and set(ids)==set(pb.index)

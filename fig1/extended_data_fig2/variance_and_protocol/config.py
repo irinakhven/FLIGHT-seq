@@ -1,6 +1,6 @@
 """
 CONFIG for the MOFAcell / LIANA extension of the retinal-organoid short-read
-analysis (113 BD Rhapsody FLIGHT-seq short-read libraries).
+analysis (132 released BD Rhapsody FLIGHT-seq short-read libraries).
 
 Every path, threshold and switch lives here. The modules in mofaliana/ read
 this file and nothing else. To run somewhere other than the VM, put a
@@ -58,7 +58,10 @@ VERSIONS = ["nonint", "harmony"]
 # ==============================================================================
 # SAMPLES
 # ==============================================================================
-EXCLUDE_SAMPLES = ["BD_123"]          # e.g. ["BD_46_ribodpl"] (same material as BD_46)
+# Use the same library IDs for Fig. 1b and the ED2 protocol comparison.
+_RELEASE_LIST = _ReleasePath(__file__).resolve().parents[2] / "short_read_libraries.txt"
+RELEASE_SAMPLES = frozenset(_RELEASE_LIST.read_text(encoding="utf-8").split())
+EXCLUDE_SAMPLES = []  # optional further exclusions
 ONLY_SAMPLES    = None        # list -> restrict the run (testing)
 
 # Library metadata corrections are already patched into samples_summary.csv

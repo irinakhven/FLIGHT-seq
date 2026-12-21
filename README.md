@@ -4,6 +4,8 @@
 
 Analysis code for the six main figures and ten Extended Data figures of the FLIGHT-seq study. The workflows cover short- and long-read processing, isoform discovery, retinal organoid development, comparisons with human retina and spatial analysis in mouse brain.
 
+The [Fig. 1b rerun](fig1/README.md) uses the released short-read atlas of **246,309 cells from 132 libraries**.
+
 [Panel map](PANEL_COVERAGE.tsv) · [Data sources](DATA_SOURCES.md) · [Reproduction guide](REPRODUCIBILITY.md) · [SIRV benchmarks](fig2/sirv_benchmark/sirv-collapse-benchmark/README.md)
 
 ## Redraw Fig. 2g

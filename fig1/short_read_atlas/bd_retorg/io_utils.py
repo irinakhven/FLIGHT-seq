@@ -50,7 +50,7 @@ def find_samples(input_dir=None, folder_glob=None, exclude=None):
             "metadata": os.path.join(sample_dir, f"{stem}_metadata.csv"),
         }
         sid = canonical_bd_id(os.path.basename(sample_dir))
-        if sid in exclude:
+        if sid not in C.RELEASE_SAMPLES or sid in exclude:
             continue
         missing = [k for k, p in need.items() if not os.path.exists(p)]
         if missing:

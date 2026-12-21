@@ -116,7 +116,7 @@ def load_tables():
     raw = pd.read_csv(CFG["summary_raw"]).drop_duplicates("sample").set_index("sample")
     ds = pd.read_csv(CFG["summary_ds"]).drop_duplicates("sample").set_index("sample")
     md = io.load_metadata()
-    t = pd.DataFrame(index=raw.index.difference(C.EXCLUDE_SAMPLES, sort=False))
+    t = pd.DataFrame(index=raw.index[raw.index.isin(io.released_samples())])
     t["day"] = raw["experiment_date"].astype(str)
     t["batch"] = raw["organoid_batch"].astype(str)
     t["loaded"] = _num(raw["cells_loaded"])
@@ -133,7 +133,7 @@ def shift_vectors():
     r2 = pd.read_csv(os.path.join(CFG["mofa_dir"], "r2_per_view_factor.csv"), index_col=0)
     w = r2.mean(0).reindex(sc.columns)
     w = w / w.sum()
-    sc = sc.drop(index=C.EXCLUDE_SAMPLES, errors="ignore")
+    sc = sc.loc[sc.index.isin(io.released_samples())]
     z = (sc - sc.mean()) / sc.std()
     return z, w
 

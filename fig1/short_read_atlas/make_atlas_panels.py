@@ -177,11 +177,11 @@ def style(cfg):
 
 def load(cfg):
     """Cells with their final labels, week and batch, from the joint tables."""
-    from bd_retorg.config import EXCLUDE_SAMPLES
+    from bd_retorg.config import EXCLUDE_SAMPLES, RELEASE_SAMPLES
     jd = cfg["joint_dirs"][cfg["dataset"]]
     emb = pd.read_csv(os.path.join(jd, "joint_embedding.csv.gz"), index_col=0,
                       low_memory=False)
-    emb = emb.loc[~emb["sample"].isin(EXCLUDE_SAMPLES)]
+    emb = emb.loc[emb["sample"].isin(RELEASE_SAMPLES.difference(EXCLUDE_SAMPLES))]
     sc = pd.read_csv(os.path.join(jd, "cell_type_scores.csv.gz"), index_col=0,
                      low_memory=False).reindex(emb.index)
 

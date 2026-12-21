@@ -40,11 +40,16 @@ def cache_path(sample):
 
 # ------------------------------------------------------------------ metadata
 
+def released_samples():
+    return C.RELEASE_SAMPLES.difference(C.EXCLUDE_SAMPLES)
+
+
 def load_metadata():
     """One row per sample: every factor + QC column from samples_summary.csv."""
     md = pd.read_csv(C.SAMPLES_SUMMARY)
     md = md[md.get("status", "ok").astype(str).eq("ok")] if "status" in md else md
-    md = md.drop_duplicates("sample").set_index("sample").drop(index=C.EXCLUDE_SAMPLES, errors="ignore")
+    md = md.drop_duplicates("sample").set_index("sample")
+    md = md.loc[md.index.isin(released_samples())].copy()
     for s, fix in (C.FACTOR_OVERRIDES or {}).items():
         for k, v in fix.items():
             if s in md.index:
@@ -59,7 +64,8 @@ def load_metadata():
 
 def sample_list(md=None):
     md = load_metadata() if md is None else md
-    s = [x for x in md.index if x not in set(C.EXCLUDE_SAMPLES or [])]
+    keep = released_samples()
+    s = [x for x in md.index if x in keep]
     if C.ONLY_SAMPLES:
         s = [x for x in s if x in set(C.ONLY_SAMPLES)]
     return sorted(s)
@@ -71,7 +77,7 @@ def load_joint_cells(cols=None):
     if cols:
         use += [c for c in cols if c not in use]
     df = pd.read_csv(C.JOINT_EMBEDDING, usecols=lambda c: c in use, low_memory=False)
-    df = df.loc[~df["sample"].isin(C.EXCLUDE_SAMPLES)].copy()
+    df = df.loc[df["sample"].isin(released_samples())].copy()
     df["barcode"] = df["cell"].str.split(":", n=1).str[1]
     return df
 

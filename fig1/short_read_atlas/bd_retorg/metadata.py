@@ -261,6 +261,11 @@ def informative_factors(table, types=None, max_levels=None):
 
 # -------------------------------------------------------------------- caching
 
+def _release_rows(table):
+    keep = C.RELEASE_SAMPLES.difference(C.EXCLUDE_SAMPLES)
+    return table.loc[table.index.isin(keep)]
+
+
 def load_or_build(path_csv=None, sheet=None, tab=None, force=False):
     """Read the cached factor table, or rebuild it from the xlsx."""
     path_csv = path_csv or C.SAMPLE_METADATA_CSV
@@ -268,9 +273,9 @@ def load_or_build(path_csv=None, sheet=None, tab=None, force=False):
         # also applied to the cache, so a derived sample added to the config
         # takes effect without having to rebuild from the xlsx. It is a no-op
         # once the values are in.
-        return apply_factor_overrides(
-            apply_derived_samples(pd.read_csv(path_csv, index_col=0))).drop(
-                index=C.EXCLUDE_SAMPLES, errors="ignore")
+        table = apply_factor_overrides(
+            apply_derived_samples(pd.read_csv(path_csv, index_col=0)))
+        return _release_rows(table)
 
     sheet = sheet or C.SAMPLE_SHEET
     if not os.path.exists(sheet):
@@ -280,7 +285,7 @@ def load_or_build(path_csv=None, sheet=None, tab=None, force=False):
 
     table = build_factor_table(read_sample_sheet(sheet, tab))
     table = apply_derived_samples(table)
-    table = apply_factor_overrides(table).drop(index=C.EXCLUDE_SAMPLES, errors="ignore")
+    table = _release_rows(apply_factor_overrides(table))
     os.makedirs(os.path.dirname(path_csv), exist_ok=True)
     table.to_csv(path_csv)
     print(f"  wrote factor table: {path_csv}  ({len(table)} samples)")

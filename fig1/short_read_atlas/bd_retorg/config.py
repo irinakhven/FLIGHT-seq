@@ -36,8 +36,10 @@ SAMPLE_METADATA_CSV = os.path.join(OUTPUT_ROOT, "sample_metadata.csv")
 # Only folders matching this glob under INPUT_DIR are considered
 FOLDER_GLOB = "BD_*"
 
-# Samples to skip entirely (ids as they appear in the sheet / folder names)
-EXCLUDE_SAMPLES = ["BD_123"]
+# Use the same library IDs for Fig. 1b and the ED2 protocol comparison.
+_RELEASE_LIST = _ReleasePath(__file__).resolve().parents[2] / "short_read_libraries.txt"
+RELEASE_SAMPLES = frozenset(_RELEASE_LIST.read_text(encoding="utf-8").split())
+EXCLUDE_SAMPLES = []  # optional further exclusions
 
 # Samples that were sequenced but never got their own row in the sheet, because
 # they are a second library off an existing sample. Each one inherits every
